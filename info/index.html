@@ -16,6 +16,15 @@
   .fallback { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; padding: 8px; font-size: 13px; color: #566a7e; }
   .fallback a { color: #2563a8; }
   .loading { position: fixed; inset: 0; display: grid; place-items: center; color: #2563a8; font-size: 18px; }
+  /* 手機上的關閉按鈕 */
+  .close-app { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 8;
+               width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.30);
+               color: #fff; font-size: 17px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .close-app[hidden] { display: none; }
+  .close-tip { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9;
+               width: max-content; max-width: 86vw; padding: 10px 16px; border-radius: 12px; background: rgba(30,30,30,.9); color: #fff;
+               font-size: 15px; line-height: 1.6; text-align: center; }
+  .close-tip[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -33,6 +42,28 @@
   setTimeout(function () { document.getElementById('fb').hidden = false; }, 8000);
   // LINE 內建瀏覽器有時無法顯示內嵌畫面，直接開啟
   if (/ Line\//i.test(navigator.userAgent)) location.replace(url);
+</script>
+<button type="button" class="close-app" id="closeApp" aria-label="關閉" hidden>✕</button>
+<div class="close-tip" id="closeTip" hidden></div>
+<script>
+/* ---------- 手機上的關閉按鈕 ---------- */
+(function () {
+  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  if (!mobile) return;
+  var btn = document.getElementById('closeApp'), tip = document.getElementById('closeTip'), t = null;
+  btn.hidden = false;
+  btn.onclick = function () {
+    try { window.close(); } catch (e) {}
+    // 有些手機不允許網頁自己關閉，就提示改用手機的方式關閉
+    setTimeout(function () {
+      if (window.closed) return;
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      tip.innerHTML = ios ? '請從螢幕底部往上滑，回到主畫面即可關閉' : '請按手機的「返回」鍵，或回到主畫面關閉';
+      tip.hidden = false;
+      clearTimeout(t); t = setTimeout(function () { tip.hidden = true; }, 4000);
+    }, 300);
+  };
+})();
 </script>
 </body>
 </html>
