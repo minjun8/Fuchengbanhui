@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>道務工作整合網站</title>
+<title>府城道務整合平台</title>
 <meta name="theme-color" content="#7a2e2e">
 <meta name="description" content="參班填報、講師填報、文章分享與成果分享">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="道務工作整合">
+<meta name="apple-mobile-web-app-title" content="府城道務整合">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root { --accent: #7a2e2e; --gold: #b8892f; --bg: #faf6ef; --ink: #2b2522; --muted: #6f6560; }
@@ -59,11 +59,11 @@
 </head>
 <body>
 
-<div class="wrap"><iframe id="app" title="道務工作整合網站" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe></div>
+<div class="wrap"><iframe id="app" title="府城道務整合平台" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe></div>
 
 <div class="splash" id="splash">
   <img src="icon-192.png" alt="">
-  <p>道務工作整合網站</p>
+  <p>府城道務整合平台</p>
   <div class="dots"><span></span><span></span><span></span></div>
 </div>
 
@@ -79,7 +79,7 @@
 <div class="install" id="install">
   <div class="top">
     <img src="icon-192.png" alt="">
-    <div><b>把「道務工作整合網站」加到手機桌面</b><span class="sub">之後像 App 一樣，點圖示就能打開</span></div>
+    <div><b>把「府城道務整合平台」加到手機桌面</b><span class="sub">之後像 App 一樣，點圖示就能打開</span></div>
   </div>
   <div class="how" id="installHow"></div>
   <div class="acts">
@@ -90,7 +90,7 @@
 
 <script>
 /* ============================================================
-   設定：把下面這行換成「道務工作整合網站」部署後的網址（/exec 結尾）
+   設定：把下面這行換成「府城道務整合平台」部署後的網址（/exec 結尾）
    ============================================================ */
 var APP_URL = 'https://script.google.com/macros/s/AKfycbxYrFijAN5d8CWq788TIpud7MAJ6gXRJZkalpwMWcfZpZzNd4f5zL4n7aAPCn4YoZgX/exec';
 
@@ -147,7 +147,7 @@ if ('serviceWorker' in navigator) {
   } else {
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault(); deferred = e;
-      how.innerHTML = '按下「安裝」，桌面就會出現「道務工作整合」的圖示。';
+      how.innerHTML = '按下「安裝」，桌面就會出現「府城道務整合」的圖示。';
       btn.hidden = false; box.classList.add('show');
     });
     // 有些瀏覽器不支援一鍵安裝，改顯示手動步驟
