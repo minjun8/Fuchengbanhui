@@ -186,5 +186,15 @@ if ('serviceWorker' in navigator) {
   document.body.classList.add('has-hint');
 })();
 </script>
+<script>
+/* iPhone：標記這個 App 是「府城道務整合平台」，在這裡打開班會資訊時不開通知，避免通知跑到道務平台 App */
+(function () {
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!ios || !standalone) return;
+  try { sessionStorage.setItem('fcApp', 'work'); } catch (e) {}
+  try { localStorage.setItem('fcApp', 'work'); } catch (e) {}
+})();
+</script>
 </body>
 </html>
