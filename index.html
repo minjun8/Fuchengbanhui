@@ -191,7 +191,7 @@ if ('serviceWorker' in navigator) {
 /* ---------- 手機上的關閉按鈕 ---------- */
 (function () {
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
-  if (!mobile) return;
+  // 電腦與手機都顯示「關閉」按鈕
   var btn = document.getElementById('closeApp'), tip = document.getElementById('closeTip'), t = null;
   btn.hidden = false;
   document.getElementById('ccOpen').onclick = function () { location.reload(); };
@@ -199,7 +199,6 @@ if ('serviceWorker' in navigator) {
     try { window.close(); } catch (e) {}
     // 手機不允許網頁自己結束 App 時，就把畫面關掉（蓋上關閉畫面），再提示回到主畫面的方式
     setTimeout(function () {
-      if (window.closed) return;
       var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       document.getElementById('ccHint').innerHTML = ios
         ? '請從螢幕底部往上滑，回到主畫面。<br>下次點桌面圖示就會重新打開。'
