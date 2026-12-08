@@ -77,6 +77,22 @@
   var device = ios ? 'iPhone' : /Android/i.test(ua) ? 'Android' : /Windows|Macintosh|Linux/i.test(ua) ? '電腦' : '其他';
   var reg = null;
 
+  // iPhone：在「府城道務整合平台」App 裡打開班會資訊時，不提供通知（通知會跑到道務平台 App），
+  // 並取消之前在這裡開啟的通知。通知請在「府城班會資訊」App 裡開啟。
+  var inWork = false;
+  try { inWork = ios && standalone && (sessionStorage.getItem('fcApp') === 'work' || localStorage.getItem('fcApp') === 'work'); } catch (e) {}
+  if (inWork) {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('./').then(function (r) {
+      if (!r || !r.pushManager) return;
+      return r.pushManager.getSubscription().then(function (s) {
+        if (!s) return;
+        return fetch(APP_URL, { method: 'POST', body: JSON.stringify({ action: 'push_unsub', endpoint: s.endpoint }) })
+          .catch(function () {}).then(function () { return s.unsubscribe(); });
+      });
+    }).catch(function () {});
+    return;
+  }
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(function (r) { reg = r; return refresh(); }).catch(function () {});
   }
