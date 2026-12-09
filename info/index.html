@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>府城班會資訊</title>
-<meta name="description" content="府城班會資訊：班會時間地點、文章分享、成果分享">
+<meta name="description" content="府城班會資訊：班會時間地點、文章分享、成果分享、道務行事曆">
 <meta name="theme-color" content="#2563a8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -273,12 +273,13 @@
     border: 1px solid var(--line); background: var(--card); color: var(--ink);
   }
   .tab .ico { font-size: 16px; line-height: 1; }
-  .tab { grid-column: span 6; }
+  .tab { grid-column: span 4; }
   .tab.ext { grid-column: span 4; background: #fbf3e3; border-color: #ead7b0; }
-  body.site-info .tab, body.site-info .tab.ext { grid-column: span 6; }
+  body.site-info .tab { grid-column: span 4; }
+  body.site-info .tab.ext { grid-column: span 8; }
   @media (min-width: 720px) {
-    .tabs { grid-template-columns: repeat(5, 1fr); }
-    body.site-info .tabs { grid-template-columns: repeat(4, 1fr); }
+    .tabs { grid-template-columns: repeat(6, 1fr); }
+    body.site-info .tabs { grid-template-columns: repeat(5, 1fr); }
     .tab, .tab.ext, body.site-info .tab, body.site-info .tab.ext { grid-column: auto; }
   }
   /* 府城班會資訊（給一般道親）：藍色系 */
@@ -490,6 +491,65 @@
   .card.flash { animation: fcFlash 1.6s ease-in-out 2; }
   .card[data-k] { scroll-margin-top: 190px; }
 
+  /* ===== 道務行事曆 ===== */
+  .cal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .cal-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+  .cal-seg button { font: inherit; font-size: 15px; font-weight: 700; padding: 6px 16px; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .cal-seg button.on { background: var(--accent); color: #fff; }
+  .cal-pick { display: inline-flex; align-items: center; gap: 4px; flex: 1; min-width: 0; justify-content: flex-end; }
+  .cal-pick select { font: inherit; font-size: 16px; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-width: 0; max-width: 100%; }
+  .cal-pick button { font: inherit; font-size: 18px; line-height: 1; width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--accent); cursor: pointer; flex: 0 0 auto; }
+  .cal-pick button:disabled { opacity: .35; cursor: default; }
+  .cal-title { font-size: 19px; font-weight: 800; color: var(--accent); margin: 2px 0 2px; line-height: 1.45; }
+  .cal-made { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+  .cal-empty { padding: 30px 12px; text-align: center; color: var(--muted); background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .cal-notes { margin: 14px 0 0; padding: 12px 14px; background: #fff8e6; border: 1px solid #ecd9a8; border-radius: 10px; font-size: 15px; line-height: 1.7; }
+  .cal-notes div::before { content: '※ '; color: var(--gold); }
+  .cal-link { font: inherit; font-size: 14px; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+  /* 月份：每天一列 */
+  .cal-days { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .cal-day { display: grid; grid-template-columns: 58px 1fr; border-top: 1px solid var(--line); scroll-margin-top: 190px; }
+  .cal-day:first-child { border-top: 0; }
+  .cal-day .dd { text-align: center; padding: 8px 2px; background: #faf8f4; border-right: 1px solid var(--line); line-height: 1.2; }
+  body.site-info .cal-day .dd { background: #f6f9fd; }
+  .cal-day .dd b { display: block; font-size: 22px; }
+  .cal-day .dd span { display: block; font-size: 13px; color: var(--muted); }
+  .cal-day .dd i { display: block; font-style: normal; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cal-day .dd i.l1 { color: var(--gold); font-weight: 700; }
+  .cal-day.red .dd b, .cal-day.red .dd span { color: #c62828; }
+  .cal-day.today { box-shadow: inset 4px 0 0 var(--gold); }
+  .cal-day.today .dd { background: var(--accent-soft); }
+  .cal-day .bd { padding: 8px 12px; min-width: 0; }
+  .cal-day.blank .bd { padding: 0; }
+  .cal-day.blank .dd { padding: 4px 2px; }
+  .cal-day.blank .dd b { font-size: 17px; display: inline; }
+  .cal-day.blank .dd span { display: inline; margin-left: 3px; }
+  .cal-day.blank .dd i { display: none; }
+  .cal-ev + .cal-ev { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .cal-ev .a { font-weight: 700; font-size: 17px; line-height: 1.45; }
+  .cal-ev .m { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .cal-ev .m span { white-space: nowrap; margin-right: 10px; }
+  .cal-x { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .cal-x .duty { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; margin-right: 6px; }
+  .cal-x .note { color: #8a5a00; }
+  /* 年度：每月一張卡片 */
+  .cal-year { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 640px) { .cal-year { grid-template-columns: repeat(2, 1fr); } }
+  .cal-mon { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px 8px; scroll-margin-top: 190px; }
+  .cal-mon.now { border-color: var(--gold); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .cal-mon h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; font-size: 18px; color: var(--accent); }
+  .cal-row { display: grid; grid-template-columns: 62px 1fr; gap: 6px; padding: 3px 0; border-top: 1px dashed var(--line); font-size: 15px; line-height: 1.45; }
+  .cal-row:first-of-type { border-top: 0; }
+  .cal-row .w { color: var(--muted); white-space: nowrap; }
+  .cal-row.red .w { color: #c62828; }
+  .cal-row.today { background: var(--accent-soft); border-radius: 6px; }
+  .cal-row .lu { font-size: 12px; color: var(--gold); margin-left: 4px; white-space: nowrap; }
+  .cal-row .no { color: var(--muted); font-size: 13px; }
+  @media (min-width: 720px) {
+    .cal-day { grid-template-columns: 70px 1fr; }
+    .cal-ev { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+  }
+
   /* ===== GitHub 版：載入畫面、通知鈴鐺、底部提示 ===== */
   .fc-loading { position: fixed; inset: 0; z-index: 50; background: #f2f6fb; display: flex; flex-direction: column;
                 align-items: center; justify-content: center; gap: 14px; color: #3d5a80; font-size: 16px; }
@@ -530,12 +590,14 @@
 <div class="menu" id="homeMenu">
   <button type="button" class="m-tile" data-go="meetings" data-only="work"><span class="ico">📖</span><b>參班填報</b><small>近期班會・各區報名</small></button>
   <button type="button" class="m-tile" data-go="events" data-only="work"><span class="ico">🎤</span><b>講師填報</b><small>講師受聘・出國幫辦</small></button>
+  <button type="button" class="m-tile" data-go="cal" data-only="work"><span class="ico">🗓️</span><b>道務行事曆</b><small>年度・每月行事曆</small></button>
   <a class="m-tile ext" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycby3t98ztcBpLc-yY8lPjZbDoVUbhmq8t7EtXPiqWrDAqiTlqjXtLuHEDNwI-wQ4kgLRdQ/exec"><span class="ico">📝</span><b>道務會議填報</b><small>開啟填報頁面 ↗</small></a>
   <a class="m-tile ext count-link" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzCaPoGGKEQT6mnGW7r13S2V9DAXdrvLqktvm5X_hbRsEzKj4vrUB8xW7mjTC4586ntXw/exec"><span class="ico">📊</span><b>班會人數統計</b><small>開啟統計頁面 ↗</small></a>
   <a class="m-tile ext info-link" data-only="work" target="_blank" rel="noopener" href="#"><span class="ico">🏮</span><b>班會資訊網站</b><small>給道親看的班會資訊 ↗</small></a>
   <button type="button" class="m-tile" data-go="meetings" data-only="info"><span class="ico">📖</span><b>班會資訊</b><small>近期班會時間・地點</small></button>
   <button type="button" class="m-tile" data-go="articles" data-only="info"><span class="ico">📜</span><b>文章分享</b><small>心得・文章</small></button>
   <button type="button" class="m-tile" data-go="gallery" data-only="info"><span class="ico">📷</span><b>成果分享</b><small>照片・影音</small></button>
+  <button type="button" class="m-tile" data-go="cal" data-only="info"><span class="ico">🗓️</span><b>道務行事曆</b><small>年度・每月行事曆</small></button>
   <a class="m-tile ext" data-only="info" target="_blank" rel="noopener" href="https://sites.google.com/go.edu.tw/fucheng/home"><span class="ico">🎥</span><b>班會專題錄影</b><small>開啟錄影網站 ↗</small></a>
 </div>
 
@@ -546,6 +608,7 @@
     <button class="tab" role="tab" data-tab="events" data-only="work"><span class="ico">🎤</span>講師填報</button>
     <button class="tab" role="tab" data-tab="articles" data-only="info"><span class="ico">📜</span>文章分享</button>
     <button class="tab" role="tab" data-tab="gallery" data-only="info"><span class="ico">📷</span>成果分享</button>
+    <button class="tab" role="tab" data-tab="cal"><span class="ico">🗓️</span>道務行事曆</button>
     <a class="tab ext" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycby3t98ztcBpLc-yY8lPjZbDoVUbhmq8t7EtXPiqWrDAqiTlqjXtLuHEDNwI-wQ4kgLRdQ/exec"><span class="ico">📝</span>道務會議填報</a>
     <a class="tab ext count-link" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzCaPoGGKEQT6mnGW7r13S2V9DAXdrvLqktvm5X_hbRsEzKj4vrUB8xW7mjTC4586ntXw/exec"><span class="ico">📊</span>班會人數統計</a>
     <a class="tab ext info-link" data-only="work" target="_blank" rel="noopener" href="#"><span class="ico">🏮</span>班會資訊網站</a>
@@ -562,6 +625,7 @@
   </section>
   <section id="articles" hidden><h2>文章分享</h2><div class="list"></div></section>
   <section id="gallery" hidden><h2>成果照片與影音</h2><div class="list grid"></div></section>
+  <section id="cal" hidden><h2>道務行事曆</h2><div class="cal-bar" id="calBar"></div><div id="calBody"></div></section>
 </main>
 
 <div class="sync">
@@ -621,7 +685,12 @@
       withSuccessHandler: function (f) { ok = f; return r; },
       withFailureHandler: function (f) { bad = f; return r; },
       withUserObject: function () { return r; },
-      getInfoData: function () { fcFetch().then(function (d) { ok(d); }, function (e) { bad(e); }); }
+      getInfoData: function () { fcFetch().then(function (d) { ok(d); }, function (e) { bad(e); }); },
+      getCalData: function () {
+        fetch(APP_URL + '?api=cal&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+          .then(function (d) { if (!d || !d.list) throw new Error('資料格式不正確'); ok(d); }, function (e) { throw e; })
+          .catch(function (e) { bad(e); });
+      }
     };
     return r;
   } });
@@ -637,7 +706,7 @@
     // 從手機通知點進來：?go=分頁&d=日期&t=標題
     try {
       var q = new URLSearchParams(location.search), go = q.get('go');
-      if (['meetings', 'articles', 'gallery'].indexOf(go) >= 0) d.openItem = { go: go, d: (q.get('d') || '').slice(0, 10), t: (q.get('t') || '').slice(0, 80) };
+      if (['meetings', 'articles', 'gallery', 'cal'].indexOf(go) >= 0) d.openItem = { go: go, d: (q.get('d') || '').slice(0, 10), t: (q.get('t') || '').slice(0, 80) };
     } catch (e) {}
     if (d._empty) document.getElementById('fcLoading').hidden = false;
     return d;
@@ -1036,6 +1105,7 @@
     });
     document.querySelectorAll('main section').forEach(function (s) { s.hidden = s.id !== name; });
     window.scrollTo(0, 0);
+    if (name === 'cal') { CAL.scrolled = false; calEnsure(); }
   }
   document.querySelectorAll('.tab[data-tab]').forEach(function (t) {
     t.addEventListener('click', function () { openTab(t.dataset.tab); });
@@ -1103,6 +1173,9 @@
     if (!document.hidden && Date.now() - lastFetch > 15000) refresh();
   });
   document.getElementById('refreshBtn').addEventListener('click', refresh);
+  document.getElementById('refreshBtn').addEventListener('click', function () {
+    if (!document.getElementById('cal').hidden) { CAL.loadedAt = 0; calEnsure(); }
+  });
 
   /* ---- 填報共用：密碼、送出、選單 ---- */
   function sget(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -1801,6 +1874,7 @@
   /* ---- 初始化 ---- */
   /* ---- 從手機通知點進來：打開那個分頁，捲到那一筆並標示 ---- */
   function focusItem(o, silent) {
+    if (o.go === 'cal') { CAL.want = String(o.d || '').slice(0, 7); showTab('cal'); try { history.replaceState({ tab: 'cal' }, ''); } catch (e) {} return true; }
     showTab(o.go);
     try { history.replaceState({ tab: o.go }, ''); } catch (e) {}
     var cards = [].slice.call(document.querySelectorAll('#' + o.go + ' [data-k]'));
@@ -1818,6 +1892,171 @@
       setTimeout(function () { el.classList.remove('flash'); }, 3200);
     }, 150);
     return true;
+  }
+
+  /* ===== 道務行事曆共用：日期、農曆（2024～2036，依天文新月時間計算，台灣時間） ===== */
+  var LUNAR={b:10,l:'10100101101101010010101110101001001110110100100110111010010011011010101001101011010101001101011010101001011011010100101011101010010101101101001001101110100100101',m:'12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,L6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,L5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,L3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,L11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,L6,7,8,9,10,11,12'};
+  var CAL_WEEK = '日一二三四五六';
+  var CAL_LDAY = ['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+  var CAL_LMON = ['','正','二','三','四','五','六','七','八','九','十','十一','十二'];
+  var CAL_CNUM = ['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+  var _lunarIdx = null;
+  function calIso(y, m, d) { return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); }
+  function calDaysIn(y, m) { return new Date(y, m, 0).getDate(); }
+  function calWeekday(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); }
+  /** 農曆：{ m: 月, d: 日, leap: 是否閏月, label: '初一' } ；超出範圍回傳 null */
+  function lunarOf(iso) {
+    if (!_lunarIdx) {
+      var ms = LUNAR.m.split(','), s = LUNAR.b; _lunarIdx = [];
+      for (var i = 0; i < ms.length; i++) {
+        var leap = ms[i].charAt(0) === 'L';
+        _lunarIdx.push({ s: s, m: +(leap ? ms[i].slice(1) : ms[i]), leap: leap });
+        if (i < LUNAR.l.length) s += 29 + (+LUNAR.l.charAt(i));
+      }
+    }
+    var p = iso.split('-'), n = Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(2024, 0, 1)) / 864e5);
+    if (n < _lunarIdx[0].s || n >= _lunarIdx[_lunarIdx.length - 1].s + 30) return null;
+    var lo = 0, hi = _lunarIdx.length - 1;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (_lunarIdx[mid].s <= n) lo = mid; else hi = mid - 1; }
+    var e = _lunarIdx[lo], d = n - e.s + 1;
+    return { m: e.m, d: d, leap: e.leap, label: CAL_LDAY[d - 1] };
+  }
+  /** 農曆月份文字：'正月'、'閏六月'、'十一月' */
+  function lunarMonthName(l) { return (l.leap ? '閏' : '') + CAL_LMON[l.m] + '月'; }
+
+  /* ===== 道務行事曆（年度／月份） ===== */
+  var CAL = { data: null, mode: '', scope: '', loadedAt: 0, loading: false, want: '' };
+  (function () { try { CAL.data = JSON.parse(localStorage.getItem('fcCalData') || 'null'); } catch (e) {} })();
+  function calToday() {
+    var d = new Date(); return calIso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function calList(type) { return ((CAL.data && CAL.data.list) || []).filter(function (c) { return c.type === type; }); }
+  function calFind(scope) { return ((CAL.data && CAL.data.list) || []).filter(function (c) { return c.scope === scope; })[0]; }
+  /** 打開行事曆頁時：先顯示手機記住的，再讀最新的 */
+  function calEnsure() {
+    calRender();
+    if (CAL.loading || Date.now() - CAL.loadedAt < 60000) return;
+    if (!(window.google && google.script && google.script.run)) return;
+    CAL.loading = true;
+    google.script.run.withSuccessHandler(function (d) {
+      CAL.loading = false; CAL.loadedAt = Date.now();
+      if (!d || !d.list) return;
+      CAL.data = d;
+      try { localStorage.setItem('fcCalData', JSON.stringify(d)); } catch (e) {}
+      calRender();
+    }).withFailureHandler(function () {
+      CAL.loading = false;
+      if (!CAL.data) document.getElementById('calBody').innerHTML = '<div class="cal-empty">讀取失敗，請檢查網路後按「⟳ 立即更新」</div>';
+    }).getCalData();
+  }
+  /** 選出要顯示哪一份：指定的 → 這個月的月份行事曆 → 今年的年度行事曆 → 最近的一份 */
+  function calPickDefault() {
+    var t = calToday(), ym = t.slice(0, 7), y = t.slice(0, 4);
+    if (CAL.want && calFind(CAL.want)) { var w = calFind(CAL.want); CAL.want = ''; return w; }
+    if (CAL.scope && calFind(CAL.scope)) return calFind(CAL.scope);
+    var mons = calList('月份'), yrs = calList('年度');
+    var c = calFind(ym) || calFind(y);
+    if (c) return c;
+    var past = mons.filter(function (m) { return m.scope <= ym; });
+    return past[past.length - 1] || mons[0] || yrs.filter(function (x) { return x.scope >= y; })[0] || yrs[yrs.length - 1] || null;
+  }
+  function calOpen(scope) {
+    CAL.want = scope || '';
+    if (CAL.want && calFind(CAL.want)) CAL.scope = CAL.want;
+    openTab('cal');
+  }
+  function calRender() {
+    var body = document.getElementById('calBody'), bar = document.getElementById('calBar');
+    if (!CAL.data) { bar.innerHTML = ''; body.innerHTML = '<div class="cal-empty">讀取中…</div>'; return; }
+    var c = calPickDefault();
+    if (!c) { bar.innerHTML = ''; body.innerHTML = '<div class="cal-empty">目前還沒有公布的行事曆</div>'; return; }
+    CAL.scope = c.scope; CAL.mode = c.type;
+    var list = calList(c.type), i = list.indexOf(c);
+    var hasY = calList('年度').length, hasM = calList('月份').length;
+    bar.innerHTML =
+      '<div class="cal-seg">' +
+        '<button type="button" data-cm="年度"' + (c.type === '年度' ? ' class="on"' : '') + (hasY ? '' : ' disabled') + '>年度</button>' +
+        '<button type="button" data-cm="月份"' + (c.type === '月份' ? ' class="on"' : '') + (hasM ? '' : ' disabled') + '>月份</button></div>' +
+      '<div class="cal-pick"><button type="button" data-cs="' + (i > 0 ? esc(list[i - 1].scope) : '') + '"' + (i > 0 ? '' : ' disabled') + ' aria-label="上一個">‹</button>' +
+        '<select id="calSel" aria-label="選擇行事曆">' + list.map(function (x) {
+          return '<option value="' + esc(x.scope) + '"' + (x === c ? ' selected' : '') + '>' + esc(calLabel(x)) + '</option>';
+        }).join('') + '</select>' +
+        '<button type="button" data-cs="' + (i < list.length - 1 ? esc(list[i + 1].scope) : '') + '"' + (i < list.length - 1 ? '' : ' disabled') + ' aria-label="下一個">›</button></div>';
+    bar.querySelectorAll('[data-cm]').forEach(function (b) {
+      b.onclick = function () {
+        var t = calToday(), want = b.dataset.cm;
+        if (want === CAL.mode) return;
+        var l = calList(want);
+        // 年度 → 月份：找同一年的這個月（或最近的）；月份 → 年度：找同一年
+        var y = CAL.scope.slice(0, 4), pick = want === '年度' ? calFind(y)
+          : calFind(y === t.slice(0, 4) ? t.slice(0, 7) : '') || l.filter(function (x) { return x.scope.slice(0, 4) === y; })[0];
+        CAL.scope = (pick || l[l.length - 1] || {}).scope || ''; calRender();
+      };
+    });
+    bar.querySelectorAll('[data-cs]').forEach(function (b) { b.onclick = function () { if (b.dataset.cs) { CAL.scope = b.dataset.cs; calRender(); window.scrollTo(0, 0); } }; });
+    document.getElementById('calSel').onchange = function () { CAL.scope = this.value; calRender(); };
+    var days = (CAL.data.days || {})[c.scope] || {};
+    var html = '<div class="cal-title">' + esc(c.title || calLabel(c)) + '</div>' +
+      (c.made ? '<div class="cal-made">製表日期：' + esc(c.made) + '</div>' : '<div class="cal-made"></div>');
+    html += c.type === '月份' ? calMonthHtml(c, days) : calYearHtml(c, days);
+    var notes = String(c.notes || '').split('\n').map(function (s) { return s.replace(/^\s*※\s*/, '').trim(); }).filter(Boolean);
+    if (notes.length) html += '<div class="cal-notes">' + notes.map(function (n) { return '<div>' + esc(n) + '</div>'; }).join('') + '</div>';
+    body.innerHTML = html;
+    body.querySelectorAll('[data-copen]').forEach(function (b) { b.onclick = function () { CAL.scope = b.dataset.copen; calRender(); window.scrollTo(0, 0); }; });
+    var today = body.querySelector('.cal-day.today, .cal-mon.now');
+    if (today && !CAL.scrolled) { CAL.scrolled = true; setTimeout(function () { today.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120); }
+  }
+  function calLabel(c) {
+    return c.type === '年度' ? c.scope + ' 年度' : (+c.scope.slice(0, 4)) + ' 年 ' + (+c.scope.slice(5, 7)) + ' 月';
+  }
+  function calLines(s) { return String(s || '').split('\n'); }
+  function calIsRed(iso, d) { var w = calWeekday(iso); return w === 0 || w === 6 || !!(d && d.h); }
+  function calMonthHtml(c, days) {
+    var y = +c.scope.slice(0, 4), m = +c.scope.slice(5, 7), n = calDaysIn(y, m), t = calToday(), out = [];
+    for (var d = 1; d <= n; d++) {
+      var iso = calIso(y, m, d), v = days[iso], lu = lunarOf(iso), w = calWeekday(iso);
+      var a = calLines(v && v.a), tt = calLines(v && v.t), p = calLines(v && v.p), s = calLines(v && v.s);
+      var k = Math.max(a.length, tt.length, p.length, s.length), evs = [];
+      if (v && (v.a || v.t || v.p)) for (var j = 0; j < k; j++) {
+        if (!(a[j] || tt[j] || p[j] || s[j])) continue;
+        var meta = [];
+        if (tt[j]) meta.push('<span>🕘 ' + esc(tt[j]) + '</span>');
+        if (p[j]) meta.push('<span>📍 ' + esc(p[j]) + '</span>');
+        if (s[j]) meta.push('<span>服務：' + esc(s[j]) + '</span>');
+        evs.push('<div class="cal-ev"><div class="a">' + esc(a[j] || '') + '</div><div class="m">' + meta.join('') + '</div></div>');
+      }
+      var x = [];
+      if (v && v.r) x.push('<span class="duty">輪值 ' + esc(v.r) + '</span>');
+      if (v && v.n) x.push('<span class="note">' + esc(v.n).replace(/\n/g, '　') + '</span>');
+      var empty = !evs.length && !x.length;
+      out.push('<div class="cal-day' + (empty ? ' blank' : '') + (calIsRed(iso, v) ? ' red' : '') + (iso === t ? ' today' : '') + '" id="cd-' + iso + '">' +
+        '<div class="dd"><b>' + d + '</b><span>' + CAL_WEEK[w] + '</span>' +
+        (lu ? '<i' + (lu.d === 1 || lu.d === 15 ? ' class="l1"' : '') + '>' + (lu.d === 1 ? lunarMonthName(lu) : lu.label) + '</i>' : '') + '</div>' +
+        '<div class="bd">' + evs.join('') + (x.length ? '<div class="cal-x">' + x.join('') + '</div>' : '') + '</div></div>');
+    }
+    var yr = calFind(String(y));
+    return '<div class="cal-days">' + out.join('') + '</div>' +
+      (yr ? '<p style="margin:10px 2px 0"><button type="button" class="cal-link" data-copen="' + y + '">看 ' + y + ' 年度行事曆 ›</button></p>' : '');
+  }
+  function calYearHtml(c, days) {
+    var y = +c.scope, t = calToday(), out = [];
+    for (var m = 1; m <= 12; m++) {
+      var rows = [], n = calDaysIn(y, m);
+      for (var d = 1; d <= n; d++) {
+        var iso = calIso(y, m, d), v = days[iso], lu = lunarOf(iso), w = calWeekday(iso);
+        var key = lu && (lu.d === 1 || lu.d === 15);
+        if (!(v && (v.a || v.h)) && !key && iso !== t) continue;
+        rows.push('<div class="cal-row' + (calIsRed(iso, v) ? ' red' : '') + (iso === t ? ' today' : '') + '">' +
+          '<span class="w">' + m + '/' + d + '（' + CAL_WEEK[w] + '）</span><span>' +
+          (v && v.a ? esc(v.a).replace(/\n/g, '、') : (iso === t ? '<span class="no">今天</span>' : '')) +
+          (key ? '<span class="lu">農' + (lu.leap ? '閏' : '') + lu.m + '/' + lu.d + '</span>' : '') + '</span></div>');
+      }
+      var ms = calIso(y, m, 1).slice(0, 7), hasM = calFind(ms);
+      out.push('<div class="cal-mon' + (t.slice(0, 7) === ms ? ' now' : '') + '"><h3><span>' + CAL_CNUM[m] + '月</span>' +
+        (hasM ? '<button type="button" class="cal-link" data-copen="' + ms + '">本月詳細 ›</button>' : '') + '</h3>' +
+        (rows.length ? rows.join('') : '<div class="cal-row"><span class="no">（沒有活動）</span></div>') + '</div>');
+    }
+    return '<div class="cal-year">' + out.join('') + '</div>';
   }
 
   (function init() {
@@ -1886,7 +2125,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   if (d.type !== 'fc-open' || !d.url) return;
   try {
     var q = new URL(d.url, location.href).searchParams, go = q.get('go');
-    if (['meetings', 'articles', 'gallery'].indexOf(go) < 0) { fcLoad(); return; }
+    if (['meetings', 'articles', 'gallery', 'cal'].indexOf(go) < 0) { fcLoad(); return; }
     var o = { go: go, d: (q.get('d') || '').slice(0, 10), t: (q.get('t') || '').slice(0, 80) };
     if (focusItem(o, true)) fcLoad(); else fcLoad(function () { focusItem(o); });
   } catch (err) {}
