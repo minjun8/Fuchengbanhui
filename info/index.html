@@ -1,23 +1,503 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<base target="_blank">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>府城班會資訊</title>
+<meta name="description" content="府城班會資訊：班會時間地點、文章分享、成果分享">
 <meta name="theme-color" content="#2563a8">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="府城班會資訊">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="府城班會資訊">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  html, body { margin: 0; height: 100%; background: #f2f6fb; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-  .fallback { position: fixed; left: 0; right: 0; bottom: 0; text-align: center; padding: 8px; font-size: 13px; color: #566a7e; }
-  .fallback a { color: #2563a8; }
-  .loading { position: fixed; inset: 0; display: grid; place-items: center; color: #2563a8; font-size: 18px; }
-  /* 手機通知按鈕（左上角） */
-  .bell-app { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 8;
+  :root {
+    --bg: #faf6ef;
+    --card: #ffffff;
+    --ink: #2b2522;
+    --muted: #6f6560;
+    --accent: #7a2e2e;
+    --accent-soft: #f3e6e1;
+    --gold: #b8892f;
+    --line: #e6ddd2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); }
+
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 16px 22px;
+    text-align: center;
+    position: relative;
+  }
+  .corner-btn {
+    position: absolute; top: 10px; right: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 11px; border-radius: 999px; text-decoration: none;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.55);
+    color: #fff; font-size: 14px; font-weight: 600;
+  }
+  .corner-btn:active { background: rgba(255,255,255,.28); }
+  .corner-btn.left { right: auto; left: 12px; }
+  .corner-btn[hidden] { display: none; }
+  @media (max-width: 520px) { header { padding-top: 44px; } }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: 2px; }
+  header p { margin: 6px 0 0; opacity: .88; font-size: 16px; }
+
+  .notice {
+    max-width: 860px; margin: 16px auto 0; padding: 12px 16px;
+    background: #fff8e6; border: 1px solid #ecd9a8; border-left: 5px solid var(--gold);
+    border-radius: 10px; white-space: pre-wrap;
+  }
+  .notice-wrap { padding: 0 16px; }
+
+  .menu { display: none; max-width: 860px; margin: 16px auto 8px; padding: 0 16px;
+          grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  body.home .menu { display: grid; }
+  body.home nav, body.home main, body.home .sync { display: none; }
+  .m-tile { font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+            min-height: 120px; padding: 16px 8px; border-radius: 16px; cursor: pointer; text-decoration: none; text-align: center;
+            background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(120, 80, 20, .08); }
+  .m-tile[hidden] { display: none; }
+  .m-tile .ico { font-size: 36px; line-height: 1.1; }
+  .m-tile b { font-size: 20px; color: var(--accent); }
+  .m-tile small { font-size: 14px; color: var(--muted); }
+  .m-tile.ext { background: #fbf3e3; border-color: #ead7b0; }
+  .m-tile.wide { grid-column: 1 / -1; min-height: 96px; }
+  .m-tile:active { transform: translateY(1px); }
+  @media (min-width: 640px) { .menu { grid-template-columns: repeat(3, 1fr); } .m-tile { min-height: 140px; } }
+  .back-row { max-width: 860px; margin: 0 auto; padding: 8px 16px 0; }
+  .home-back { font: inherit; font-size: 16px; font-weight: 700; color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+
+  /* 訂閱表單 */
+  .sub-ov { position: fixed; inset: 0; z-index: 90; background: rgba(30, 20, 15, .55);
+    display: flex; align-items: flex-start; justify-content: center; padding: 30px 14px; overflow-y: auto; }
+  .sub-ov[hidden] { display: none; }
+  .sub-box { width: 100%; max-width: 440px; background: #fff; border-radius: 16px; padding: 22px 20px 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  .sub-box h3 { margin: 0 0 4px; font-size: 22px; color: var(--accent); }
+  .sub-box .lead { margin: 0 0 6px; color: var(--muted); font-size: 15px; }
+  .sub-box label { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 17px; }
+  .sub-box input[type=text], .sub-box input[type=email], .sub-box input[type=number], .sub-box input[type=date],
+  .sub-box input[type=password], .sub-box select {
+    width: 100%; font: inherit; font-size: 18px; padding: 11px 12px; border: 1px solid #d6cbbd; border-radius: 10px; background: #fff; }
+  .sub-box .agree { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; color: var(--ink); margin-top: 16px; }
+  .sub-box .agree input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+  .sub-box .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .sub-box .acts { display: flex; gap: 10px; margin-top: 18px; }
+  .sub-box .acts .btn { flex: 1; margin: 0; text-align: center; font-size: 17px; padding: 12px; }
+  .sub-box .acts .btn[hidden] { display: none; }
+  .sub-msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 16px; }
+  .sub-msg.err { background: #fbe9e7; color: #a32020; }
+  .sub-msg.ok { background: #e4f0e4; color: #2f6b3a; }
+  .sub-msg[hidden] { display: none; }
+
+  /* 各區報名、講師填報 */
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .sec-head h2 { margin: 0; }
+  .sec-head .btn { margin: 0; }
+  .su-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .btn.su-btn { margin: 0; padding: 7px 14px; font-size: 16px; background: var(--gold); border-color: var(--gold); color: #fff; }
+  .su-stat { color: var(--muted); font-size: 15px; }
+  .f-head { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 8px 0 4px; }
+  .f-head b { color: var(--accent); }
+  .f-head small { display: block; color: var(--muted); font-size: 14px; }
+  .rg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  .rg-btn { font: inherit; font-size: 17px; font-weight: 700; padding: 10px 4px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); line-height: 1.35; }
+  .rg-btn small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  .rg-btn.done { background: #e4f0e4; border-color: #c9dfc9; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .nchip { font: inherit; font-size: 16px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid #d6cbbd; background: #fff; color: var(--ink); line-height: 1.3; }
+  .nchip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nchip.on::after { content: ' ✕'; font-size: 13px; opacity: .85; }
+  .nchip.add::before { content: '＋ '; color: var(--gold); }
+  .chip-note { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .add-row { display: flex; gap: 8px; margin-top: 8px; }
+  .add-row input { flex: 1; min-width: 0; }
+  .add-row .btn { margin: 0; flex: none; }
+  .total-line { margin-top: 10px; font-weight: 700; color: var(--accent); }
+  .f-day { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fdfbf8; }
+  .f-day b { color: var(--accent); }
+  .day-cks { display: flex; flex-direction: column; gap: 6px; }
+  .sub-box .day-ck { display: flex; gap: 10px; align-items: center; margin: 0; padding: 10px 12px; font-weight: 700;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+  .sub-box .day-ck input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+  .day-ck small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+  .sub-box .day-ck.all { background: var(--accent-soft); border-color: #e2c9c0; }
+  .day-ck:has(input:checked) { border-color: var(--accent); }
+  .sub-box { position: relative; }
+  .x-close { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #f1e9e2; color: var(--ink); font-size: 22px; line-height: 1; z-index: 2; }
+  .x-close:active { background: #e6d9cf; }
+  .sub-box h3 { padding-right: 48px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120; max-width: calc(100vw - 32px);
+    background: #2f6b3a; color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .toast[hidden] { display: none; }
+  .nchip.q { border-color: #9cc3d6; }
+  .nchip.k { border-color: #e2b0ac; }
+  .nchip.on.q { background: #2f6f8f; border-color: #2f6f8f; }
+  .nchip.pchip { display: inline-flex; align-items: center; gap: 2px; cursor: default; padding-right: 4px; }
+  .nchip.pchip::after { content: none; }
+  .pchip button { font: inherit; border: 0; cursor: pointer; border-radius: 999px; width: 32px; height: 30px; margin-left: 2px;
+    background: rgba(255,255,255,.18); color: #fff; font-size: 15px; line-height: 1; padding: 0; }
+  .nchip.on.k { background: #b4534d; border-color: #b4534d; }
+  .nchip i { font-style: normal; font-size: 12px; margin-left: 4px; padding: 0 5px; border-radius: 6px; background: rgba(255,255,255,.25); }
+  .nchip.add.u { border-style: dashed; }
+  .pick-h { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .qk-add { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .qk-add .btn { margin: 0; color: #fff; }
+  .qk-add .btn.q { background: #2f6f8f; border-color: #2f6f8f; }
+  .qk-add .btn.k { background: #b4534d; border-color: #b4534d; }
+  .qk-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 10px;
+    padding-top: 10px; border-top: 1px dashed var(--line); }
+  .qk-row.single { grid-template-columns: 1fr; border-top: 0; padding-top: 0; }
+  .qk-lab { font-weight: 700; }
+  .qk-lab small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+  .qk-in { display: flex; gap: 8px; }
+  .sub-box .qk-in label { margin: 0; font-size: 15px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .qk-in input { width: 86px !important; text-align: center; }
+  .qk-row.single .qk-in input { width: 100% !important; }
+  .qk-row.single .qk-in label { flex: 1; }
+  .per-day { font-weight: 400; color: var(--muted); font-size: 15px; margin-top: 4px; }
+  .per-day span { display: block; }
+  .pick-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .pick-mtg { font: inherit; text-align: left; padding: 12px 14px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line); background: #fdfbf8; color: var(--ink); }
+  .pick-mtg b { display: block; font-size: 18px; color: var(--accent); }
+  .pick-mtg small { color: var(--muted); font-size: 14px; }
+  .grp-h { margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .grp-h.cur { color: var(--accent); }
+  .seg2.days button { font-size: 16px; padding: 10px 4px; }
+  .cnt-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 10px; align-items: center; margin-top: 10px; }
+  .cnt-row label { margin: 0 !important; }
+  .cnt-row input { text-align: center; }
+  .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .seg2 button { font: inherit; font-size: 18px; font-weight: 700; padding: 12px 6px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--accent); background: #fff; color: var(--accent); }
+  .seg2 button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .two-col > div { min-width: 0; }
+  .sub-box input[type=date] { min-width: 0; max-width: 100%; }
+  .opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .lt-badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 10px; margin-right: 6px; vertical-align: 3px;
+    border-radius: 999px; background: #e3eef5; color: #2f6f8f; }
+  .lt-asked { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 8px; margin-left: 8px; vertical-align: 3px; border-radius: 999px; background: #e3f3e6; color: #1f6b34; }
+  .lt-badge.abroad { background: #f6ecd8; color: #7a5310; }
+  .trip-row { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 12px; margin: 6px 0 10px; background: #fffdf8; }
+  .trip-head { display: flex; align-items: center; justify-content: space-between; }
+  .trip-no { color: var(--accent); }
+  .trip-del { font: inherit; font-size: 14px; border: 0; background: none; color: #a12a2a; cursor: pointer; padding: 4px 0; }
+  .trip-del[hidden] { display: none; }
+  .btn.trip-add { width: 100%; margin: 2px 0 6px; }
+  .trip-sum { color: var(--ink); }
+  .btn.small { font-size: 13px; padding: 4px 8px; }
+  .btn.danger { color: #a12a2a; border-color: #e0b4b4; background: #fff; }
+  /* 參班填報：勾選本區名冊 */
+  .rs-tools { display: flex; gap: 6px; margin: 4px 0 8px; }
+  .rs-tools input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .rs-tools .btn { flex: none; margin: 0; padding: 8px 10px; font-size: 14px; }
+  .btn.rs-last, .btn.rs-manage { width: 100%; margin: 4px 0 8px; font-size: 15px; }
+  .rs-gh { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin: 12px 0 6px; padding: 4px 10px; border-radius: 8px; }
+  .rs-gh.q { background: #e6eef6; color: #2f5f8a; } .rs-gh.k { background: #f6e6ea; color: #a03b55; } .rs-gh.u { background: #f1f1f1; color: #666; }
+  .rs-gh small { font-weight: 400; font-size: 13px; }
+  .rs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  @media (max-width: 380px) { .rs-grid { grid-template-columns: repeat(2, 1fr); } }
+  .rs-ck { display: flex !important; align-items: center; gap: 6px; margin: 0 !important; padding: 8px; border: 1px solid var(--line); border-radius: 10px; font-weight: 600 !important; font-size: 16px !important; cursor: pointer; background: #fff; }
+  .rs-ck input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+  .rs-ck.on { background: var(--accent-soft); border-color: #e2c9c0; }
+  .rs-x { font-style: normal; font-size: 11px; color: #a12a2a; margin-left: 4px; }
+  .rs-wrap { overflow-x: auto; }
+  .rs-t { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rs-t th { font-size: 13px; color: var(--muted); font-weight: 600; padding: 4px 2px; text-align: center; }
+  .rs-t th small { display: block; font-weight: 400; }
+  .rs-t td { border-top: 1px solid var(--line); padding: 2px; text-align: center; }
+  .rs-t td:first-child { text-align: left; }
+  .rs-t tr.on td { background: #fbf6ee; }
+  .rs-t input { width: 24px; height: 24px; accent-color: var(--accent); }
+  .rs-n { font: inherit; font-weight: 600; border: 0; background: none; padding: 8px 4px; cursor: pointer; color: var(--ink); text-align: left; }
+  .rs-man { border: 1px solid var(--line); border-radius: 10px; }
+  .rs-mrow { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .rs-mrow:first-child { border-top: 0; }
+  .rs-mrow b { flex: 1; }
+  .rs-mb { display: flex; gap: 4px; }
+  .rs-mb .btn { margin: 0; padding: 4px 8px; font-size: 13px; }
+  .rs-add { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; }
+  .rs-add label { margin-top: 0 !important; }
+  .lec-list { background: var(--card, #fff); border: 1px solid var(--line, #eadfd6); border-radius: 14px; overflow: hidden; }
+  .lrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; border-top: 1px solid var(--line, #eadfd6); }
+  .lrow:first-child { border-top: 0; }
+  .lrow.today { background: #fff7e6; }
+  .lr-d { flex: 0 0 44px; text-align: center; font-weight: 700; color: var(--accent); font-size: 16px; line-height: 1.15; padding-top: 2px; }
+  .lr-d small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .lr-b { flex: 1; min-width: 0; }
+  .lr-1 { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 0; }
+  .lr-1 .lt-badge, .lr-1 .lt-asked { font-size: 12px; padding: 0 7px; vertical-align: 0; }
+  .lr-n { font-weight: 700; font-size: 16px; }
+  .lr-2 { font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 1px; }
+  .lr-2 b { color: var(--ink); font-weight: 600; }
+  .lr-2 i { font-style: normal; opacity: .6; }
+  @media (min-width: 720px) {
+    .lr-b { display: flex; align-items: baseline; gap: 12px; }
+    .lr-1 { flex: 0 0 210px; flex-wrap: nowrap; }
+    .lr-2 { flex: 1; }
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .tabs {
+    max-width: 860px; margin: 0 auto; padding: 8px 16px 10px;
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px;
+  }
+  .tab {
+    font: inherit; font-size: 14px; font-weight: 600; line-height: 1.3;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 7px 4px; border-radius: 10px; cursor: pointer; text-decoration: none; white-space: nowrap;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  }
+  .tab .ico { font-size: 16px; line-height: 1; }
+  .tab { grid-column: span 6; }
+  .tab.ext { grid-column: span 4; background: #fbf3e3; border-color: #ead7b0; }
+  body.site-info .tab, body.site-info .tab.ext { grid-column: span 6; }
+  @media (min-width: 720px) {
+    .tabs { grid-template-columns: repeat(5, 1fr); }
+    body.site-info .tabs { grid-template-columns: repeat(4, 1fr); }
+    .tab, .tab.ext, body.site-info .tab, body.site-info .tab.ext { grid-column: auto; }
+  }
+  /* 府城班會資訊（給一般道親）：藍色系 */
+  body.site-info {
+    --bg: #f2f6fb; --card: #ffffff; --ink: #1c2b3a; --muted: #566a7e;
+    --accent: #2563a8; --accent-soft: #e2edf8; --gold: #3d8fd6; --line: #d3e0ee;
+  }
+  body.site-info header { background: linear-gradient(160deg, #3d86cc 0%, #1f5a9e 100%); color: #fff; }
+  body.site-info .m-tile.ext, body.site-info .tab.ext { background: #e8f1fb; border-color: #c4d9ef; }
+  body.site-info .m-tile { box-shadow: 0 2px 8px rgba(37, 99, 168, .12); }
+  /* 道務平台／班會資訊網站共用這一頁，依網站切換要顯示的項目 */
+  body.site-info [data-only="work"], body:not(.site-info) [data-only="info"] { display: none !important; }
+  body.site-info .mt-work, body:not(.site-info) .mt-info { display: none; }
+  .tab { min-width: 0; }
+  @media (max-width: 380px) { .tabs { padding: 8px 10px 10px; gap: 5px; } .tab { font-size: 13px; padding: 7px 2px; gap: 2px; } .tab .ico { display: none; } }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 48px; }
+  section[hidden] { display: none; }
+  h2 { font-size: 22px; margin: 4px 0 14px; color: var(--accent); }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 14px;
+    box-shadow: 0 1px 2px rgba(60, 40, 30, .05);
+  }
+  .event { display: grid; grid-template-columns: 76px 1fr; gap: 16px; align-items: start; }
+  .datebox {
+    text-align: center; border-radius: 12px; background: var(--accent-soft);
+    color: var(--accent); padding: 8px 4px; line-height: 1.25;
+  }
+  .datebox .md { font-size: 22px; font-weight: 700; }
+  .datebox .wd { font-size: 15px; }
+  .datebox.today { background: var(--accent); color: #fff; }
+  .title { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: 16px; }
+  .meta span { display: inline-block; margin-right: 14px; }
+  .desc { margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+  .sp-badge {
+    display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 10px; margin-left: 6px; vertical-align: 3px;
+    border-radius: 999px; background: #f6ecd8; color: #7a5310; border: 1px solid #e3cf9f;
+  }
+  .sp-lead { margin: 0 0 6px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .sp-ck { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; margin: 6px 0 !important;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fdfbf8; cursor: pointer; }
+  .sp-ck input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+  .sp-ck small { display: block; color: var(--muted); font-size: 14px; }
+  .badge {
+    display: inline-block; font-size: 14px; font-weight: 600; padding: 1px 10px;
+    border-radius: 999px; background: var(--gold); color: #fff; margin-left: 6px; vertical-align: 3px;
+  }
+
+  .article .body { white-space: pre-wrap; margin-top: 10px; word-break: break-word; }
+  .article.collapsed .body {
+    max-height: 7.2em; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+            mask-image: linear-gradient(#000 55%, transparent);
+  }
+  .btn {
+    display: inline-block; font: inherit; font-size: 17px; font-weight: 600;
+    margin-top: 10px; padding: 9px 18px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--accent); background: #fff; color: var(--accent); text-decoration: none;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .grid .card { margin: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .media { position: relative; aspect-ratio: 16 / 9; background: #e9e1d6; }
+  .media img, .media iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+  .media .placeholder {
+    position: absolute; inset: 0; display: grid; place-items: center; font-size: 44px; color: #b9a99a;
+  }
+  .play {
+    position: absolute; inset: 0; border: 0; background: rgba(0,0,0,.18); cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+  }
+  .play span {
+    width: 64px; height: 64px; border-radius: 50%; background: rgba(122,46,46,.92);
+    color: #fff; font-size: 26px; display: grid; place-items: center; padding-left: 4px;
+  }
+  .grid .info { padding: 12px 16px 16px; flex: 1; }
+  .grid .title { font-size: 18px; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .fy {
+    display: flex; align-items: baseline; gap: 10px; margin: 22px 0 10px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 18px;
+  }
+  .fy:first-child { margin-top: 0; }
+  .fy span { color: var(--muted); font-weight: 400; font-size: 15px; }
+
+  /* 班會分頁（每頁 5 筆） */
+  #meetings { scroll-margin-top: 110px; }
+  .pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 18px 0 6px; }
+  .pager button {
+    font: inherit; font-size: 17px; font-weight: 600; min-width: 44px; height: 44px; padding: 0 14px;
+    border-radius: 10px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer;
+  }
+  .pager button[aria-current="page"] { background: var(--accent); color: #fff; }
+  .pager button:disabled { opacity: .35; cursor: default; }
+  .pager .info { width: 100%; text-align: center; color: var(--muted); font-size: 15px; }
+
+  .atts { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .event.has-thumbs { grid-template-columns: 76px 1fr 112px; }
+  .event > div:nth-child(2) { min-width: 0; }
+  .thumbs { display: flex; flex-direction: column; gap: 8px; }
+  .thumb {
+    position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; cursor: zoom-in;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--accent-soft);
+  }
+  .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #fff; }
+  .thumb.pdf img { object-fit: cover; object-position: top; }
+  .thumb .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; }
+  .thumb .tag {
+    position: absolute; z-index: 2; left: 6px; bottom: 6px; background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 6px;
+  }
+  .thumb:hover { box-shadow: 0 0 0 2px var(--gold); }
+  @media (min-width: 700px) {
+    .event.has-thumbs { grid-template-columns: 76px 1fr 220px; }
+    .thumbs { display: grid; grid-template-columns: repeat(2, 1fr); }
+  }
+  .att-imgs button { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+    border-radius: 10px; overflow: hidden; background: #e9e1d6; aspect-ratio: 4 / 3; }
+  .att-imgs.single button { aspect-ratio: auto; }
+  .att-imgs button.broken { display: grid; place-items: center; min-height: 90px; }
+  .att-imgs button.broken img { display: none; }
+  .att-imgs button.broken::after { content: '🖼️ 點此觀看圖片'; color: var(--muted); font-size: 15px; }
+
+  /* 燈箱 */
+  body.lb-open { overflow: hidden; }
+  .lb { position: fixed; inset: 0; z-index: 100; background: rgba(15, 10, 8, .92); display: flex; flex-direction: column; }
+  .lb[hidden] { display: none; }
+  .lb-top { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: #fff; }
+  .lb-top .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+  .lb-top .ct { opacity: .75; font-size: 15px; }
+  .lb-close {
+    flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.18); color: #fff; font-size: 26px; line-height: 1;
+  }
+  .lb-stage {
+    position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+    display: flex; align-items: center; justify-content: center; padding: 0 8px;
+  }
+  /* 圖片完整縮放到畫面內（不裁切）；點一下可放大成原尺寸、可捲動查看細節，再點一下縮回 */
+  .lb-img {
+    display: block; width: auto; height: auto; flex: none;
+    max-width: calc(100vw - 16px); max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px);
+    object-fit: contain; border-radius: 6px; background: #fff; cursor: zoom-in;
+  }
+  .lb-stage.zoomed { align-items: flex-start; justify-content: flex-start; }
+  .lb-stage.zoomed .lb-img { max-width: none; max-height: none; width: 200%; cursor: zoom-out; margin: auto; }
+  .lb-pdf { width: 100%; max-width: 1000px; height: calc(100vh - 150px); height: calc(100dvh - 150px); border: 0; border-radius: 6px; background: #fff; }
+  .lb-loading { position: absolute; color: rgba(255,255,255,.8); font-size: 16px; }
+  .lb-pdf ~ .lb-loading, .lb-stage .lb-pdf { z-index: 1; }
+  .lb-nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 48px; height: 64px; border: 0;
+    border-radius: 12px; background: rgba(255,255,255,.18); color: #fff; font-size: 30px; cursor: pointer;
+  }
+  .lb-nav[hidden] { display: none; }
+  .lb-prev { left: 8px; } .lb-next { right: 8px; }
+  .lb-hint { text-align: center; color: rgba(255,255,255,.7); font-size: 14px; padding-top: 8px; min-height: 22px; }
+  .lb-bottom { display: flex; justify-content: center; gap: 10px; padding: 12px; flex-wrap: wrap; }
+  .lb-bottom .btn { margin: 0; background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+  .lb-bottom .btn.primary { background: #fff; color: var(--accent); border-color: #fff; }
+  .att-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .att-imgs.single { grid-template-columns: 1fr; }
+  .att-imgs a { display: block; border-radius: 10px; overflow: hidden; background: #e9e1d6; aspect-ratio: 4 / 3; }
+  .att-imgs.single a { aspect-ratio: auto; }
+  .att-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .att-imgs.single img { height: auto; max-height: 70vh; object-fit: contain; background: #f4efe8; }
+  .att-imgs a.broken { display: grid; place-items: center; min-height: 90px; }
+  .att-imgs a.broken img { display: none; }
+  .att-imgs a.broken::after { content: '🖼️ 點此開啟圖片'; color: var(--muted); font-size: 15px; }
+  .att-file { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fdfbf8; }
+  .att-row { display: flex; align-items: center; gap: 8px; }
+  .att-ic { font-size: 24px; }
+  .att-name { font-weight: 600; word-break: break-all; }
+  .att-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .att-acts .btn { margin-top: 8px; padding: 7px 14px; font-size: 16px; }
+  .pdf-frame { margin-top: 10px; }
+  .pdf-frame iframe { width: 100%; height: 75vh; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+  .sync {
+    text-align: center; color: var(--muted); font-size: 14px; padding: 0 16px 14px;
+    display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .sync button {
+    font: inherit; font-size: 14px; color: var(--accent); background: #fff; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px;
+  }
+  .sync button.spin { opacity: .5; pointer-events: none; }
+  footer { text-align: center; color: var(--muted); font-size: 15px; padding: 0 16px 32px; white-space: pre-wrap; }
+
+  @media (max-width: 520px) {
+    body { font-size: 17px; }
+    .tab { font-size: 15px; padding: 10px 2px; }
+    .event { grid-template-columns: 64px 1fr; gap: 12px; }
+    .event.has-thumbs { grid-template-columns: 58px 1fr 78px; gap: 10px; }
+  }
+  /* 直接用 Google 網址開啟時，提醒改用可安裝的固定網址 */
+  .pwa-tip { position: fixed; left: 10px; right: 10px; bottom: 12px; z-index: 9000; background: #fff; border: 1px solid #d8cfc0;
+    border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 12px 40px 12px 14px; font-size: 14px; line-height: 1.55; }
+  .pwa-tip b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .pwa-tip a.go { display: inline-block; margin-top: 8px; padding: 7px 14px; border-radius: 10px; background: var(--accent, #7a2e2e); color: #fff; text-decoration: none; font-weight: 600; }
+  .pwa-tip .x { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 20px; color: #888; padding: 4px 8px; }
+  /* 從通知點進來的那一筆：閃一下外框 */
+  @keyframes fcFlash { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,182,48,0); } 25%, 75% { box-shadow: 0 0 0 4px rgba(242,182,48,.9); } }
+  .card.flash { animation: fcFlash 1.6s ease-in-out 2; }
+  .card[data-k] { scroll-margin-top: 190px; }
+
+  /* ===== GitHub 版：載入畫面、通知鈴鐺、底部提示 ===== */
+  .fc-loading { position: fixed; inset: 0; z-index: 50; background: #f2f6fb; display: flex; flex-direction: column;
+                align-items: center; justify-content: center; gap: 14px; color: #3d5a80; font-size: 16px; }
+  .fc-loading[hidden] { display: none; }
+  .fc-loading .sp { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #cfe0f3; border-top-color: #2563a8; animation: fcSpin 0.9s linear infinite; }
+  .fc-loading button { padding: 8px 18px; border-radius: 10px; border: 1px solid #2563a8; background: #fff; color: #2563a8; font-size: 15px; }
+  @keyframes fcSpin { to { transform: rotate(360deg); } }
+  .bell-app { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 8;
               width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.30);
               color: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
   .bell-app[hidden] { display: none; }
@@ -28,38 +508,1369 @@
   .bell-panel[hidden] { display: none; }
   .bell-panel button { margin: 10px 4px 0; padding: 6px 14px; border-radius: 8px; border: 1px solid #fff; background: transparent; color: #fff; font-size: 14px; }
   .bell-panel button.main { background: #fff; color: #1f5a9e; font-weight: 700; }
-  /* 手機底部提示：由底下往上滑，回手機主畫面 */
   .home-hint { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; height: calc(26px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
                display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: .5px; color: #fff; background: #1f5a9e; }
   .home-hint[hidden] { display: none; }
-  body.has-hint iframe { height: calc(100% - 26px - env(safe-area-inset-bottom)); }
-  body.has-hint .fallback { bottom: calc(26px + env(safe-area-inset-bottom)); }
+  body.has-hint { padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
   body.has-hint .bell-panel { bottom: calc(40px + env(safe-area-inset-bottom)); }
 </style>
 </head>
 <body>
-<div class="loading" id="loading">府城班會資訊載入中…</div>
-<iframe id="app" title="府城班會資訊" allow="clipboard-write"></iframe>
-<div class="fallback" id="fb" hidden>畫面沒有出現？<a id="direct" target="_top">按這裡直接開啟</a></div>
+<div class="fc-loading" id="fcLoading" hidden><div class="sp"></div><p>府城班會資訊載入中…</p></div>
+
+<header>
+  <a class="corner-btn left" id="adminLink" target="_blank" rel="noopener" hidden>🔐 管理登入</a>
+  <h1 id="siteTitle"></h1>
+  <p id="siteSub"></p>
+</header>
+<div class="notice-wrap"><div class="notice" id="notice" hidden></div></div>
+
+<!-- 首頁選單：只顯示選項，點了才進入各分頁 -->
+<!-- 首頁選單：只顯示選項，點了才進入各分頁。data-only="work" 只在道務平台出現；data-only="info" 只在班會資訊網站出現 -->
+<div class="menu" id="homeMenu">
+  <button type="button" class="m-tile" data-go="meetings" data-only="work"><span class="ico">📖</span><b>參班填報</b><small>近期班會・各區報名</small></button>
+  <button type="button" class="m-tile" data-go="events" data-only="work"><span class="ico">🎤</span><b>講師填報</b><small>講師受聘・出國幫辦</small></button>
+  <a class="m-tile ext" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycby3t98ztcBpLc-yY8lPjZbDoVUbhmq8t7EtXPiqWrDAqiTlqjXtLuHEDNwI-wQ4kgLRdQ/exec"><span class="ico">📝</span><b>道務會議填報</b><small>開啟填報頁面 ↗</small></a>
+  <a class="m-tile ext count-link" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzCaPoGGKEQT6mnGW7r13S2V9DAXdrvLqktvm5X_hbRsEzKj4vrUB8xW7mjTC4586ntXw/exec"><span class="ico">📊</span><b>班會人數統計</b><small>開啟統計頁面 ↗</small></a>
+  <a class="m-tile ext info-link" data-only="work" target="_blank" rel="noopener" href="#"><span class="ico">🏮</span><b>班會資訊網站</b><small>給道親看的班會資訊 ↗</small></a>
+  <button type="button" class="m-tile" data-go="meetings" data-only="info"><span class="ico">📖</span><b>班會資訊</b><small>近期班會時間・地點</small></button>
+  <button type="button" class="m-tile" data-go="articles" data-only="info"><span class="ico">📜</span><b>文章分享</b><small>心得・文章</small></button>
+  <button type="button" class="m-tile" data-go="gallery" data-only="info"><span class="ico">📷</span><b>成果分享</b><small>照片・影音</small></button>
+  <a class="m-tile ext" data-only="info" target="_blank" rel="noopener" href="https://sites.google.com/go.edu.tw/fucheng/home"><span class="ico">🎥</span><b>班會專題錄影</b><small>開啟錄影網站 ↗</small></a>
+</div>
+
+<nav>
+  <div class="back-row"><button type="button" class="home-back" id="homeBack">‹ 回首頁選單</button></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="meetings"><span class="ico">📖</span><span class="mt-work">參班填報</span><span class="mt-info">班會資訊</span></button>
+    <button class="tab" role="tab" data-tab="events" data-only="work"><span class="ico">🎤</span>講師填報</button>
+    <button class="tab" role="tab" data-tab="articles" data-only="info"><span class="ico">📜</span>文章分享</button>
+    <button class="tab" role="tab" data-tab="gallery" data-only="info"><span class="ico">📷</span>成果分享</button>
+    <a class="tab ext" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycby3t98ztcBpLc-yY8lPjZbDoVUbhmq8t7EtXPiqWrDAqiTlqjXtLuHEDNwI-wQ4kgLRdQ/exec"><span class="ico">📝</span>道務會議填報</a>
+    <a class="tab ext count-link" data-only="work" target="_blank" rel="noopener" href="https://script.google.com/macros/s/AKfycbzCaPoGGKEQT6mnGW7r13S2V9DAXdrvLqktvm5X_hbRsEzKj4vrUB8xW7mjTC4586ntXw/exec"><span class="ico">📊</span>班會人數統計</a>
+    <a class="tab ext info-link" data-only="work" target="_blank" rel="noopener" href="#"><span class="ico">🏮</span>班會資訊網站</a>
+    <a class="tab ext" data-only="info" target="_blank" rel="noopener" href="https://sites.google.com/go.edu.tw/fucheng/home"><span class="ico">🎥</span>班會專題錄影</a>
+  </div>
+</nav>
+
+<main>
+  <section id="meetings"><h2>近期班會</h2><div class="list"></div></section>
+  <section id="events" hidden>
+    <div class="sec-head"><h2>講師受聘・出國幫辦</h2>
+      <button type="button" class="btn primary" onclick="openLecturer()">＋ 我要填報</button></div>
+    <div class="list"></div>
+  </section>
+  <section id="articles" hidden><h2>文章分享</h2><div class="list"></div></section>
+  <section id="gallery" hidden><h2>成果照片與影音</h2><div class="list grid"></div></section>
+</main>
+
+<div class="sync">
+  <span>資料每分鐘自動更新・<span id="updated"></span></span>
+  <button type="button" id="refreshBtn" aria-label="立即更新">⟳ 立即更新</button>
+</div>
+<footer id="footer" hidden></footer>
+
+<!-- 各區報名 -->
+<div class="sub-ov" id="suOv" hidden>
+  <form class="sub-box" id="suForm" autocomplete="off" novalidate></form>
+</div>
+
+<!-- 講師填報 -->
+<div class="sub-ov" id="ltOv" hidden>
+  <form class="sub-box" id="ltForm" autocomplete="off" novalidate></form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" onclick="if (!event.target.closest('button, a, img, iframe')) closeLB()">
+  <div class="lb-top">
+    <span class="nm" id="lbName"></span><span class="ct" id="lbCount"></span>
+    <button type="button" class="lb-close" onclick="closeLB()" aria-label="關閉">✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage"></div>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" onclick="stepLB(-1)" aria-label="上一張">‹</button>
+  <button type="button" class="lb-nav lb-next" id="lbNext" onclick="stepLB(1)" aria-label="下一張">›</button>
+  <div class="lb-hint" id="lbHint"></div>
+  <div class="lb-bottom">
+    <a class="btn" id="lbOpen" target="_blank" rel="noopener">另開新視窗</a>
+    <button type="button" class="btn primary" onclick="closeLB()">關閉</button>
+  </div>
+</div>
+
 <script>
-  // 府城班會資訊：與府城道務整合平台共用同一個 Apps Script 部署網址（重新建立部署時才需要修改）
+  /* ===== GitHub 版：資料從 Apps Script 讀取，並記在手機裡 ===== */
   var APP_URL = 'https://script.google.com/macros/s/AKfycbxYrFijAN5d8CWq788TIpud7MAJ6gXRJZkalpwMWcfZpZzNd4f5zL4n7aAPCn4YoZgX/exec';
-  var url = APP_URL + '?page=info';
-  // 從手機通知點進來（?go=分頁&d=日期&t=標題）：帶給網站，直接打開那一筆
-  (function () {
-    var q = new URLSearchParams(location.search);
-    ['go', 'd', 't'].forEach(function (k) { var v = q.get(k); if (v) url += '&' + k + '=' + encodeURIComponent(v.slice(0, 100)); });
-  })();   // 班會資訊網站（給一般道親）
-  var f = document.getElementById('app');
-  f.onload = function () { document.getElementById('loading').hidden = true; };
-  f.src = url;
-  document.getElementById('direct').href = url;
-  setTimeout(function () { document.getElementById('fb').hidden = false; }, 8000);
-  // LINE 內建瀏覽器有時無法顯示內嵌畫面，直接開啟
-  if (/ Line\//i.test(navigator.userAgent)) location.replace(url);
+  var FC_KEY = 'fcInfoData';
+  function fcFetch() {
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 25000) : null;
+    return fetch(APP_URL + '?api=info&t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (timer) clearTimeout(timer);
+        if (!d || d.site !== 'info') throw new Error('資料格式不正確');
+        try { localStorage.setItem(FC_KEY, JSON.stringify(d)); } catch (e) {}
+        return d;
+      }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  // 讓原本的程式（google.script.run.getInfoData）改成向網址讀資料
+  window.google = { script: {} };
+  Object.defineProperty(google.script, 'run', { get: function () {
+    var ok = function () {}, bad = function () {};
+    var r = {
+      withSuccessHandler: function (f) { ok = f; return r; },
+      withFailureHandler: function (f) { bad = f; return r; },
+      withUserObject: function () { return r; },
+      getInfoData: function () { fcFetch().then(function (d) { ok(d); }, function (e) { bad(e); }); }
+    };
+    return r;
+  } });
 </script>
-<div class="home-hint" id="homeHint" hidden>由底下往上滑，回手機主畫面</div>
 <script>
+  var DATA = (function () {
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem('fcInfoData') || 'null'); } catch (e) {}
+    var d = c && c.site === 'info' ? c : { site: 'info', settings: { '網站標題': '府城班會資訊', '副標題': '歡迎道親隨時查看最新班會資訊' },
+      meetings: [], events: [], formRegions: [], articles: [], gallery: [], _empty: true };
+    d._cached = !d._empty;
+    d.installUrl = '';
+    // 從手機通知點進來：?go=分頁&d=日期&t=標題
+    try {
+      var q = new URLSearchParams(location.search), go = q.get('go');
+      if (['meetings', 'articles', 'gallery'].indexOf(go) >= 0) d.openItem = { go: go, d: (q.get('d') || '').slice(0, 10), t: (q.get('t') || '').slice(0, 80) };
+    } catch (e) {}
+    if (d._empty) document.getElementById('fcLoading').hidden = false;
+    return d;
+  })();
+
+  var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // 跳脫後把網址變成可點的連結
+  function rich(s) {
+    return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+  function isUrl(s) { return /^https?:\/\//i.test(String(s || '').trim()); }
+
+  function dateParts(d) {
+    if (!d) return null;
+    var p = d.split('-');
+    var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    return { md: (+p[1]) + '/' + (+p[2]), wd: '週' + WEEK[dt.getDay()], full: (+p[0]) + '/' + (+p[1]) + '/' + (+p[2]) };
+  }
+  function daysFromToday(d) {
+    var a = d.split('-'), b = DATA.today.split('-');
+    return Math.round((new Date(+a[0], +a[1] - 1, +a[2]) - new Date(+b[0], +b[1] - 1, +b[2])) / 86400000);
+  }
+
+  function youtubeId(url) {
+    var m = String(url || '').match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+    return m ? m[1] : '';
+  }
+  // Google 雲端硬碟分享連結 → 可直接顯示的縮圖
+  function driveImage(url) {
+    var m = String(url || '').match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);
+    if (m) return 'https://drive.google.com/thumbnail?id=' + (m[1] || m[2]) + '&sz=w1000';
+    return isUrl(url) ? url : '';
+  }
+
+  function empty(msg) { return '<div class="empty">' + msg + '</div>'; }
+
+  /* ---- 附件（圖片、PDF） ---- */
+  function parseAtt(line) {
+    line = String(line || '').trim();
+    if (!line) return null;
+    var i = line.lastIndexOf(' | ');
+    var name = i > 0 ? line.slice(0, i).trim() : '';
+    var url = (i > 0 ? line.slice(i + 3) : line).trim();
+    if (!isUrl(url)) return null;
+    var m = url.match(/\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/);
+    var id = m ? (m[1] || m[2]) : '';
+    if (!name) name = '附件';
+    var kind = /\.pdf$/i.test(name) || /\.pdf($|\?)/i.test(url) ? 'pdf'
+      : /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(name) || /\.(jpe?g|png|gif|webp)($|\?)/i.test(url) ? 'img' : 'file';
+    return { name: name, url: url, id: id, kind: kind };
+  }
+  function attList(str) {
+    return String(str || '').split(/\n/).map(parseAtt).filter(Boolean);
+  }
+  function imgSrc(a, w) {
+    return a.id ? 'https://drive.google.com/thumbnail?id=' + a.id + '&sz=w' + (w || 1600) : a.url;
+  }
+  /* ---- 燈箱：點縮圖放大觀看圖片或 PDF ---- */
+  var LB = { groups: [], g: 0, i: 0 };
+  function lbGroup(items) { LB.groups.push(items); return LB.groups.length - 1; }
+
+  function pdfThumb(a) { return a.id ? 'https://drive.google.com/thumbnail?id=' + a.id + '&sz=w400' : ''; }
+
+  /** 縮圖（班會、行程右側用）：圖片顯示縮圖，PDF 顯示第一頁縮圖加 PDF 標記 */
+  function renderThumbs(str) {
+    var items = attList(str).filter(function (a) { return a.kind === 'img' || a.kind === 'pdf'; });
+    var others = attList(str).filter(function (a) { return a.kind === 'file'; });
+    if (!items.length && !others.length) return '';
+    var g = lbGroup(items);
+    var html = items.map(function (a, i) {
+      var src = a.kind === 'img' ? imgSrc(a, 400) : pdfThumb(a);
+      return '<button type="button" class="thumb ' + a.kind + '" onclick="openLB(' + g + ',' + i + ')" aria-label="放大觀看 ' + esc(a.name) + '">' +
+        (src ? '<img src="' + esc(src) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+        '<span class="ph">' + (a.kind === 'pdf' ? '📄' : '🖼️') + '</span>' +
+        (a.kind === 'pdf' ? '<span class="tag">PDF</span>' : '') +
+        '</button>';
+    }).join('');
+    html += others.map(function (a) {
+      return '<a class="thumb file" href="' + esc(a.url) + '" target="_blank" rel="noopener" title="' + esc(a.name) + '"><span class="ph">📎</span></a>';
+    }).join('');
+    return '<div class="thumbs">' + html + '</div>';
+  }
+
+  /** 文章、成果分享：圖片排成格狀、PDF 一列一個，點了都用燈箱開啟 */
+  function renderAttachments(str, skipFirstImage) {
+    var all = attList(str);
+    if (!all.length) return '';
+    var viewable = all.filter(function (a) { return a.kind === 'img' || a.kind === 'pdf'; });
+    var g = lbGroup(viewable);
+    var imgs = viewable.filter(function (a) { return a.kind === 'img'; });
+    if (skipFirstImage) imgs = imgs.slice(1);
+    var html = '';
+    if (imgs.length) {
+      html += '<div class="att-imgs' + (imgs.length === 1 ? ' single' : '') + '">' + imgs.map(function (a) {
+        var idx = viewable.indexOf(a);
+        return '<button type="button" onclick="openLB(' + g + ',' + idx + ')" aria-label="放大觀看 ' + esc(a.name) + '">' +
+          '<img src="' + esc(imgSrc(a, imgs.length === 1 ? 1600 : 800)) + '" alt="' + esc(a.name) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'broken\')"></button>';
+      }).join('') + '</div>';
+    }
+    all.filter(function (a) { return a.kind !== 'img'; }).forEach(function (a) {
+      var idx = viewable.indexOf(a);
+      html += '<div class="att-file"><div class="att-row">' +
+        '<span class="att-ic">' + (a.kind === 'pdf' ? '📄' : '📎') + '</span>' +
+        '<span class="att-name">' + esc(a.name) + '</span></div><div class="att-acts">' +
+        (idx >= 0 ? '<button class="btn primary" onclick="openLB(' + g + ',' + idx + ')">觀看</button>' : '') +
+        '<a class="btn" href="' + esc(a.url) + '" target="_blank" rel="noopener">另開新視窗</a>' +
+        '</div></div>';
+    });
+    return '<div class="atts">' + html + '</div>';
+  }
+
+  function openLB(g, i) {
+    LB.g = g; LB.i = i;
+    document.getElementById('lb').hidden = false;
+    document.body.classList.add('lb-open');
+    showLB();
+  }
+  function closeLB() {
+    var lb = document.getElementById('lb');
+    lb.hidden = true;
+    document.getElementById('lbStage').innerHTML = '';   // 停止 PDF 載入
+    document.body.classList.remove('lb-open');
+  }
+  function stepLB(d) {
+    var items = LB.groups[LB.g] || [];
+    if (items.length < 2) return;
+    LB.i = (LB.i + d + items.length) % items.length;
+    showLB();
+  }
+  function toggleZoom() {
+    var st = document.getElementById('lbStage');
+    var z = st.classList.toggle('zoomed');
+    document.getElementById('lbHint').textContent = z ? '再點一下圖片縮回全圖' : '點圖片可放大查看';
+  }
+  function showLB() {
+    document.getElementById('lbStage').classList.remove('zoomed');
+    var items = LB.groups[LB.g] || [], a = items[LB.i];
+    if (!a) return closeLB();
+    var stage = document.getElementById('lbStage');
+    if (a.kind === 'pdf' && a.id) {
+      stage.innerHTML = '<div class="lb-loading">PDF 載入中…</div>' +
+        '<iframe class="lb-pdf" src="https://drive.google.com/file/d/' + esc(a.id) + '/preview" allow="autoplay"></iframe>';
+    } else {
+      stage.innerHTML = '<div class="lb-loading">圖片載入中…</div>' +
+        '<img class="lb-img" src="' + esc(a.id ? 'https://drive.google.com/thumbnail?id=' + a.id + '&sz=w2000' : a.url) + '" alt="' + esc(a.name) + '" referrerpolicy="no-referrer" ' +
+        'onclick="toggleZoom()" onload="this.previousSibling.remove()" onerror="this.previousSibling.textContent=\'圖片無法載入，請按下方「另開新視窗」\'">';
+    }
+    document.getElementById('lbName').textContent = a.name;
+    document.getElementById('lbHint').textContent = a.kind === 'pdf' ? '' : '點圖片可放大查看';
+    document.getElementById('lbCount').textContent = items.length > 1 ? (LB.i + 1) + ' / ' + items.length : '';
+    document.getElementById('lbOpen').href = a.url;
+    var multi = items.length > 1;
+    document.getElementById('lbPrev').hidden = !multi;
+    document.getElementById('lbNext').hidden = !multi;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (document.getElementById('lb').hidden) return;
+    if (e.key === 'Escape') closeLB();
+    else if (e.key === 'ArrowLeft') stepLB(-1);
+    else if (e.key === 'ArrowRight') stepLB(1);
+  });
+  // 手機左右滑動切換
+  (function () {
+    var x0 = null;
+    document.addEventListener('touchstart', function (e) {
+      var st = document.getElementById('lbStage');
+      if (!document.getElementById('lb').hidden && !st.classList.contains('zoomed') && e.target.closest('#lbStage') && e.target.tagName === 'IMG') x0 = e.touches[0].clientX;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) stepLB(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+
+  /* ---- 班會 & 行程 ---- */
+  function renderEvents(rows, kind) {
+    if (!rows.length) return empty(kind === 'meetings' ? '目前沒有排定的班會' : '目前沒有近期行程');
+    var curFY = DATA.today ? fiscalYear(DATA.today) : null, lastFY = null;
+    var pager = '';
+    if (kind === 'meetings') {
+      var pages = Math.ceil(rows.length / PAGE_SIZE);
+      mtgPage = Math.max(0, Math.min(mtgPage, pages - 1));
+      var from = mtgPage * PAGE_SIZE, total = rows.length;
+      rows = rows.slice(from, from + PAGE_SIZE);
+      if (pages > 1) pager = renderPager(pages, from, from + rows.length, total);
+    }
+    return rows.map(function (r) {
+      // 班會依年度（3 月～隔年 2 月）分段標示
+      var head = '';
+      if (kind === 'meetings') {
+        var fy = r._date ? fiscalYear(r._date) : 'none';
+        if (fy !== lastFY) {
+          lastFY = fy;
+          head = fy === 'none' ? '<div class="fy">日期未定</div>'
+            : '<div class="fy">' + (fy === curFY ? '本年度' : fy === curFY + 1 ? '新年度' : fy + ' 年度') +
+              '<span>' + fy + '/3 ～ ' + (fy + 1) + '/2</span></div>';
+        }
+      }
+      var dp = dateParts(r._date);
+      var diff = r._date ? daysFromToday(r._date) : null;
+      var badge = diff === 0 ? '<span class="badge">今天</span>' : diff === 1 ? '<span class="badge">明天</span>' : '';
+      if (diff !== null && diff < 0 && r._end && r._end >= DATA.today) { badge = '<span class="badge">進行中</span>'; diff = 0; }
+      var title = kind === 'meetings' ? r['主題'] : r['活動名稱'];
+      var meta = [];
+      var endD = kind === 'meetings' && r._end && r._date && r._end > r._date ? r._end : '';
+      if (endD) meta.push('<span>📅 ' + esc(mdw(r._date)) + (r['時間'] ? ' ' + esc(r['時間']) : '') + ' ～ ' + esc(mdw(endD)) + (r['結束時間'] ? ' ' + esc(r['結束時間']) : '') + '</span>');
+      else if (r['時間']) meta.push('<span>🕘 ' + esc(r['時間']) + (r['結束時間'] ? '～' + esc(r['結束時間']) : '') + '</span>');
+      if (r['地點']) meta.push('<span>📍 ' + rich(r['地點']) + '</span>');
+      if (r['講師']) meta.push('<span>🙏 ' + esc(r['講師']) + '</span>');
+      var thumbs = renderThumbs(r['附件']);
+      return head + '<article class="card event' + (thumbs ? ' has-thumbs' : '') + '" data-k="' + esc((r._date || '') + '|' + String(title || '').trim()) + '">' +
+        '<div class="datebox' + (diff === 0 ? ' today' : '') + '">' +
+          (dp ? '<div class="md">' + dp.md + '</div><div class="wd">' + (endD ? '～' + md(endD) : dp.wd) + '</div>' : '<div class="wd">日期<br>未定</div>') +
+        '</div><div>' +
+          '<p class="title">' + esc(title || '（未命名）') + badge +
+            (r['特殊班會'] ? '<span class="sp-badge">' + esc(r['特殊班會']) + '</span>' : '') + '</p>' +
+          (meta.length ? '<div class="meta">' + meta.join('') + '</div>' : '') +
+          (r['說明'] ? '<div class="desc">' + rich(r['說明']) + '</div>' : '') +
+          (r._signup ? '<div class="su-bar"><button type="button" class="btn su-btn" data-key="' + esc(r._key) + '" onclick="openSignup(this.dataset.key)">📝 各區報名</button>' +
+            '<span class="su-stat">' + (r._signup.dates.length > 1 ? r._signup.dates.length + ' 天班・' : '') + (r._signup.mode === '填報名單' ? '填報名單' : '填報人數') + '・已填 ' + r._signup.filled.length + '/' + r._signup.regions + ' 區' +
+            (r._signup.filled.length ? '・共 ' + r._signup.total + (r._signup.dates.length > 1 && r._signup.mode !== '填報名單' ? ' 人次' : ' 人') +
+              '（乾 ' + (r._signup.q || 0) + '・坤 ' + (r._signup.k || 0) + (r._signup.u ? '・未分 ' + r._signup.u : '') + '）' : '') + '</span></div>' : '') +
+        '</div>' + thumbs + '</article>';
+    }).join('') + pager;
+  }
+
+  /* ---- 班會分頁：每頁 5 筆 ---- */
+  var PAGE_SIZE = 5, mtgPage = 0;
+  function renderPager(pages, from, to, total) {
+    var b = '<button type="button" onclick="goMtgPage(' + (mtgPage - 1) + ')"' + (mtgPage === 0 ? ' disabled' : '') + ' aria-label="上一頁">‹ 上一頁</button>';
+    for (var p = 0; p < pages; p++) {
+      // 頁數多時只顯示第一頁、最後一頁與目前頁附近
+      if (pages > 7 && p !== 0 && p !== pages - 1 && Math.abs(p - mtgPage) > 1) {
+        if (p === 1 || p === pages - 2) b += '<span>…</span>';
+        continue;
+      }
+      b += '<button type="button" onclick="goMtgPage(' + p + ')"' + (p === mtgPage ? ' aria-current="page"' : '') + '>' + (p + 1) + '</button>';
+    }
+    b += '<button type="button" onclick="goMtgPage(' + (mtgPage + 1) + ')"' + (mtgPage >= pages - 1 ? ' disabled' : '') + ' aria-label="下一頁">下一頁 ›</button>';
+    return '<nav class="pager" aria-label="班會分頁">' + b +
+      '<div class="info">第 ' + (from + 1) + '–' + to + ' 筆，共 ' + total + ' 筆</div></nav>';
+  }
+  function goMtgPage(p) {
+    mtgPage = p;
+    document.querySelector('#meetings .list').innerHTML = renderEvents(DATA.meetings || [], 'meetings');
+    document.getElementById('meetings').scrollIntoView({ block: 'start' });
+  }
+  function fiscalYear(d) {
+    var y = +d.slice(0, 4), m = +d.slice(5, 7);
+    return m >= 3 ? y : y - 1;
+  }
+
+  /* ---- 講師填報列表 ---- */
+  function shortDate(d) { var p = dateParts(d); return p ? p.md + '（' + p.wd.slice(1) + '）' : ''; }
+  function renderLecturers(rows) {
+    if (!rows.length) return empty('目前沒有講師填報資料<br>講師受聘或出國幫辦，請按右上「＋ 我要填報」');
+    function md(x) { var p = dateParts(normD(x)); return p ? p.md : ''; }
+    return '<div class="lec-list">' + rows.map(function (r) {
+      var abroad = r['類型'] === '出國幫辦';
+      var dp = dateParts(r._date);
+      var diff = r._date ? daysFromToday(r._date) : null;
+      var asked = /^(是|v|✔|✓|true|y|yes|已請示|1)$/i.test(String(r['已請示'] || '').trim());
+      var info = [];
+      if (abroad) {
+        if (r._trip && r._trip.length) {
+          info.push('<b>' + esc(r._trip.map(function (t) { return t.country; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }).join('、')) + '</b>');
+          if (r['出國日期'] || r['回國日期']) info.push('✈️ ' + md(r['出國日期']) + '～' + md(r['回國日期']));
+          if (r['陪同前賢']) info.push('陪同：' + esc(r['陪同前賢']));
+          info.push('<span class="trip-sum">' + r._trip.map(function (t) {
+            return esc(md(t.date) + ' ' + t.country + (t.name ? ' ' + t.name : ''));
+          }).join('；') + '</span>');
+        } else {
+          if (r['國家']) info.push('<b>' + esc(r['國家']) + '</b>');
+          if (r['出國日期'] || r['回國日期']) info.push('✈️ ' + md(r['出國日期']) + '～' + md(r['回國日期']));
+          if (r['班會名稱']) info.push(esc(r['班會名稱']));
+          if (r['陪同前賢']) info.push('陪同：' + esc(r['陪同前賢']));
+        }
+      } else {
+        if (r['受聘單位']) info.push('<b>' + esc(r['受聘單位']) + '</b>');
+        if (r['班會名稱']) info.push(esc(r['班會名稱']));
+        if (r['講題']) info.push('講題：' + esc(r['講題']));
+      }
+      return '<div class="lrow' + (diff === 0 ? ' today' : '') + '"' +
+          (r['填寫日期'] ? ' title="填寫日期 ' + esc(normD(r['填寫日期']).replace(/-/g, '/')) + '"' : '') + '>' +
+        '<div class="lr-d">' + (dp ? dp.md + '<small>' + dp.wd.slice(1) + '</small>' : '<small>未定</small>') + '</div>' +
+        '<div class="lr-b"><div class="lr-1"><span class="lt-badge' + (abroad ? ' abroad' : '') + '">' + esc(abroad ? '出國' : '受聘') + '</span>' +
+          '<span class="lr-n">' + esc(r['講師'] || '') + '</span>' + (asked ? '<span class="lt-asked">✔ 已請示</span>' : '') + '</div>' +
+          '<div class="lr-2">' + info.join('<i>・</i>') + '</div></div></div>';
+    }).join('') + '</div>';
+  }
+  function normD(s) {
+    var m = String(s || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/);
+    return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+  }
+
+  /* ---- 文章 ---- */
+  function renderArticles(rows) {
+    if (!rows.length) return empty('目前還沒有文章');
+    return rows.map(function (r, i) {
+      var dp = dateParts(r._date);
+      var body = r['內文'] || '';
+      var long = body.length > 120 || body.split('\n').length > 4;
+      var meta = [];
+      if (dp) meta.push('<span>' + dp.full + '</span>');
+      if (r['作者或出處']) meta.push('<span>' + esc(r['作者或出處']) + '</span>');
+      return '<article class="card article' + (long ? ' collapsed' : '') + '" id="art' + i + '" data-k="' + esc((r._date || '') + '|' + String(r['標題'] || '').trim()) + '">' +
+        '<p class="title">' + esc(r['標題'] || '（未命名）') + '</p>' +
+        (meta.length ? '<div class="meta">' + meta.join('') + '</div>' : '') +
+        '<div class="body">' + rich(body) + '</div>' +
+        renderAttachments(r['附件']) +
+        (long ? '<button class="btn" onclick="toggleArticle(' + i + ', this)">閱讀全文</button>' : '') +
+        '</article>';
+    }).join('');
+  }
+  function toggleArticle(i, btn) {
+    var el = document.getElementById('art' + i);
+    var open = el.classList.toggle('collapsed') === false;
+    btn.textContent = open ? '收起' : '閱讀全文';
+    if (!open) el.scrollIntoView({ block: 'start' });
+  }
+
+  /* ---- 成果分享 ---- */
+  function renderGallery(rows) {
+    if (!rows.length) return empty('目前還沒有成果分享');
+    return rows.map(function (r, i) {
+      var link = String(r['相簿或影片連結'] || '').trim();
+      var yt = youtubeId(link);
+      var firstImg = attList(r['附件']).filter(function (a) { return a.kind === 'img'; })[0];
+      var cover = driveImage(r['封面圖片連結']) || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
+      var coverFromAtt = !cover && !!firstImg;
+      if (coverFromAtt) cover = imgSrc(firstImg, 1000);
+      var isVideo = !!yt || r['類型'] === '影片';
+      var media = '<div class="media" id="media' + i + '">' +
+        (cover ? '<img src="' + esc(cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">'
+               : '<div class="placeholder">' + (isVideo ? '🎬' : '🖼️') + '</div>') +
+        (yt ? '<button class="play" aria-label="播放影片" onclick="playVideo(' + i + ',\'' + yt + '\')"><span>▶</span></button>' : '') +
+        '</div>';
+      var dp = dateParts(r._date);
+      var button = '';
+      if (isUrl(link) && !yt) button = '<a class="btn primary" href="' + esc(link) + '" target="_blank" rel="noopener">開啟相簿</a>';
+      else if (yt) button = '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">到 YouTube 觀看</a>';
+      return '<article class="card" data-k="' + esc((r._date || '') + '|' + String(r['標題'] || '').trim()) + '">' + media + '<div class="info">' +
+        '<p class="title">' + esc(r['標題'] || '（未命名）') + '</p>' +
+        (dp ? '<div class="meta">' + dp.full + '</div>' : '') +
+        (r['說明'] ? '<div class="desc">' + rich(r['說明']) + '</div>' : '') +
+        renderAttachments(r['附件'], coverFromAtt) +
+        button + '</div></article>';
+    }).join('');
+  }
+  function playVideo(i, id) {
+    document.getElementById('media' + i).innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" ' +
+      'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  }
+
+  /* ---- 分頁 ---- */
+  // 選單數量是單數時，最後一個按鈕佔滿一整排（手機 2 欄、電腦 3 欄都整齊）
+  function layoutMenu() {
+    var tiles = [].slice.call(document.querySelectorAll('#homeMenu .m-tile')).filter(function (t) { t.classList.remove('wide'); return !t.hidden && getComputedStyle(t).display !== 'none'; });
+    var cols = window.matchMedia('(min-width: 640px)').matches ? 3 : 2;
+    if (tiles.length % cols === 1) tiles[tiles.length - 1].classList.add('wide');
+  }
+  window.addEventListener('resize', layoutMenu);
+
+  // 首頁只顯示選單；點選項才進入分頁（手機「返回」鍵可回到選單）
+  function goHome(fromPop) {
+    document.body.classList.add('home');
+    document.querySelectorAll('.tab[data-tab]').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+    if (!fromPop && history.state && history.state.tab) { try { history.back(); } catch (e) {} }
+    window.scrollTo(0, 0);
+  }
+  function openTab(name) {
+    var wasHome = document.body.classList.contains('home');
+    showTab(name);
+    try { if (wasHome) history.pushState({ tab: name }, ''); else history.replaceState({ tab: name }, ''); } catch (e) {}
+  }
+  window.addEventListener('popstate', function (e) {
+    if (e.state && e.state.tab) showTab(e.state.tab); else goHome(true);
+  });
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { openTab(b.dataset.go); });
+  });
+  document.getElementById('homeBack').addEventListener('click', function () { goHome(false); });
+
+  function showTab(name) {
+    document.body.classList.remove('home');
+    document.querySelectorAll('.tab[data-tab]').forEach(function (t) {
+      t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false');
+    });
+    document.querySelectorAll('main section').forEach(function (s) { s.hidden = s.id !== name; });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab[data-tab]').forEach(function (t) {
+    t.addEventListener('click', function () { openTab(t.dataset.tab); });
+  });
+
+  /* ---- 畫面渲染（只更新有變動的區塊，不打斷閱讀） ---- */
+  var shown = {};
+  function changed(key, val) {
+    var j = JSON.stringify(val || null);
+    if (shown[key] === j) return false;
+    shown[key] = j; return true;
+  }
+  function renderAll(data) {
+    var dayChanged = DATA.today !== data.today;
+    var adminUrl = DATA.adminUrl;
+    DATA = data; DATA.adminUrl = DATA.adminUrl || adminUrl;
+    if (dayChanged) { delete shown.meetings; delete shown.events; } // 過了午夜，「今天／明天」標籤要重算
+
+    var s = DATA.settings || {};
+    if (changed('settings', s)) {
+      document.getElementById('siteTitle').textContent = s['網站標題'] || '府城道務整合平台';
+      document.getElementById('siteSub').textContent = s['副標題'] || '';
+      var n = document.getElementById('notice');
+      n.innerHTML = s['公告'] ? '📢 ' + rich(s['公告']) : '';
+      n.hidden = !s['公告'];
+      var f = document.getElementById('footer');
+      f.innerHTML = s['聯絡資訊'] ? rich(s['聯絡資訊']) : '';
+      f.hidden = !s['聯絡資訊'];
+      layoutMenu();
+    showPwaTip();
+    }
+    // 有人正在看影片或預覽 PDF 時，先不重畫那個區塊，避免被中斷（下次更新再補上）
+    function update(key, html) {
+      var list = document.querySelector('#' + key + ' .list');
+      if (list.querySelector('iframe')) return;
+      if (changed(key, DATA[key])) list.innerHTML = html();
+    }
+    update('meetings', function () { return renderEvents(DATA.meetings || [], 'meetings'); });
+    update('events', function () { return renderLecturers(DATA.events || []); });
+    update('articles', function () { return renderArticles(DATA.articles || []); });
+    update('gallery', function () { return renderGallery(DATA.gallery || []); });
+    var now = new Date();
+    document.getElementById('updated').textContent =
+      '最後更新 ' + ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+  }
+
+  /* ---- 自動更新：每分鐘一次；切回這個頁面時也會立刻更新 ---- */
+  var REFRESH_MS = 60 * 1000;
+  var lastFetch = Date.now(), fetching = false;
+  function refresh() {
+    if (fetching || !(window.google && google.script && google.script.run)) return;
+    fetching = true;
+    var btn = document.getElementById('refreshBtn');
+    btn.classList.add('spin');
+    google.script.run
+      .withSuccessHandler(function (data) {
+        fetching = false; lastFetch = Date.now(); btn.classList.remove('spin');
+        if (data) renderAll(data);
+      })
+      .withFailureHandler(function () { fetching = false; btn.classList.remove('spin'); })
+      [DATA.site === 'info' ? 'getInfoData' : 'getPublicData']();
+  }
+  setInterval(function () { if (!document.hidden) refresh(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - lastFetch > 15000) refresh();
+  });
+  document.getElementById('refreshBtn').addEventListener('click', refresh);
+
+  /* ---- 填報共用：密碼、送出、選單 ---- */
+  function sget(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function sset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var FORM = { pass: sget('form_pass') };
+  function errText(e) { return String((e && e.message) || e || '發生錯誤').replace(/^(Exception|Error):\s*/i, ''); }
+  function fMsg(form, t, ok) {
+    var m = form.querySelector('.sub-msg');
+    m.textContent = t || ''; m.className = 'sub-msg ' + (ok ? 'ok' : 'err'); m.hidden = !t;
+  }
+  function openForm(id) { document.getElementById(id).hidden = false; document.body.classList.add('lb-open'); document.getElementById(id).scrollTop = 0; }
+  function closeForm(id) { document.getElementById(id).hidden = true; document.body.classList.remove('lb-open'); }
+  // 視窗右上角的 ✕（點視窗外面不會關閉，避免不小心碰到）
+  function closeX(id) { return '<button type="button" class="x-close" data-x="' + id + '" aria-label="關閉">✕</button>'; }
+  function bindClose(form) {
+    var x = form.querySelector('[data-x]');
+    if (x) x.onclick = function () { closeForm(x.dataset.x); };
+  }
+  var toastT = null;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 5000);
+  }
+  function gsr(fn, args) {
+    return new Promise(function (ok, bad) {
+      if (!(window.google && google.script && google.script.run)) return bad(new Error('目前無法連線，請稍後再試'));
+      var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) { bad(new Error(errText(e))); });
+      r[fn].apply(r, args);
+    });
+  }
+  // 需要填報密碼時，在表單中顯示密碼欄，輸入後重試
+  function passBox(form, msg, retry) {
+    form.innerHTML = closeX(form.parentNode.id) + '<h3>🔒 請輸入填報密碼</h3><p class="lead">填報密碼由管理群組提供（各區秘書、講師通用）。輸入一次後，這支手機會記住。</p>' +
+      '<label for="fpPass">填報密碼</label><input type="password" id="fpPass" autocomplete="current-password">' +
+      '<div class="sub-msg" hidden></div><div class="acts">' +
+      '<button type="submit" class="btn primary">確定</button></div>';
+    if (msg && msg !== 'NEED_PASS') fMsg(form, msg);
+    bindClose(form);
+    form.onsubmit = function (e) { e.preventDefault(); FORM.pass = form.querySelector('#fpPass').value.trim(); sset('form_pass', FORM.pass); retry(); };
+    setTimeout(function () { form.querySelector('#fpPass').focus(); }, 50);
+  }
+  function isPassErr(m) { return m === 'NEED_PASS' || m === '填報密碼不正確'; }
+  function dl(id, list) {
+    return '<datalist id="' + id + '">' + (list || []).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+  }
+  function splitIn(s) { return String(s || '').split(/[、,，;；\s]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+  /* ---- 各區報名 ---- */
+  var SU = null;
+  function openSignup(key, region) {
+    var m = (DATA.meetings || []).filter(function (x) { return x._key === key; })[0];
+    if (!m) return;
+    SU = { key: key, m: m };
+    openForm('suOv');
+    suRegions();
+    if (region) suLoad(region);
+  }
+  /** 固定填報網址（?page=signup）：選擇要報名的班會；只有一場就直接打開 */
+  function openSignupPicker(region) {
+    var list = (DATA.meetings || []).filter(function (m) { return m._signup; });
+    if (list.length === 1) return openSignup(list[0]._key, region);
+    var f = document.getElementById('suForm');
+    openForm('suOv');
+    f.innerHTML = closeX('suOv') + '<h3>📝 各區報名' + (region ? '・' + esc(region) : '') + '</h3>' +
+      (list.length ? '<p class="lead">請選擇要報名的班會：</p><div class="pick-list">' + list.map(function (m) {
+        var dp = dateParts(m._date), dd = m._signup.dates || [];
+        return '<button type="button" class="pick-mtg" data-k="' + esc(m._key) + '"><b>' + esc(m['主題'] || '班會') + '</b>' +
+          '<small>' + (dp ? dp.full + '（' + dp.wd.slice(1) + '）' : '日期未定') + (dd.length > 1 ? ' ～ ' + esc(mdw(dd[dd.length - 1])) : '') +
+          '・' + (m._signup.mode === '填報名單' ? '填報名單' : '填報人數') + '・已填 ' + m._signup.filled.length + '/' + m._signup.regions + ' 區</small></button>';
+      }).join('') + '</div>'
+        : '<div class="sub-msg ok">目前沒有開放報名的班會。<br>班會開放報名後，打開這個網址就可以填報。</div>');
+    bindClose(f);
+    f.onsubmit = function (e) { e.preventDefault(); };
+    Array.prototype.forEach.call(f.querySelectorAll('[data-k]'), function (b) {
+      b.onclick = function () { openSignup(b.dataset.k, region); };
+    });
+  }
+  function suHead() {
+    var m = SU.m, dp = dateParts(m._date);
+    return '<div class="f-head"><b>' + esc(m['主題'] || '班會') + '</b><small>' + (dp ? dp.full + '（' + dp.wd.slice(1) + '）' : '日期未定') +
+      (m['時間'] ? ' ' + esc(m['時間']) : '') + (m._signup.dates.length > 1 ? ' ～ ' + mdw(m._signup.dates[m._signup.dates.length - 1]) + '・共 ' + m._signup.dates.length + ' 天' : '') +
+      '・' + (m._signup.mode === '填報名單' ? '請填報參加名單' : '請填報參加人數') + '</small></div>';
+  }
+  function suRegions() {
+    var f = document.getElementById('suForm'), s = SU.m._signup;
+    f.innerHTML = closeX('suOv') + '<h3>📝 各區報名</h3>' + suHead() +
+      '<label>請選擇您的區</label><div class="rg-grid">' + (DATA.formRegions || []).map(function (g) {
+        var done = s.filled.indexOf(g) >= 0;
+        return '<button type="button" class="rg-btn' + (done ? ' done' : '') + '" data-rg="' + esc(g) + '">' + esc(g) +
+          '<small>' + (done ? '✓ 已填報' : '尚未填報') + '</small></button>';
+      }).join('') + '</div>' +
+      '<p class="sp-lead" style="margin-top:10px">已填報的區再填一次，會更新成新的內容。</p>' +
+      '<div class="sub-msg" hidden></div>';
+    bindClose(f);
+    f.onsubmit = function (e) { e.preventDefault(); };
+    Array.prototype.forEach.call(f.querySelectorAll('[data-rg]'), function (b) {
+      b.onclick = function () { suLoad(b.dataset.rg); };
+    });
+  }
+  function suLoad(region) {
+    var f = document.getElementById('suForm');
+    fMsg(f, '讀取中…', true);
+    gsr('formSignupOpen', [SU.key, region, FORM.pass]).then(function (d) { suEdit(d); })
+      .catch(function (e) {
+        if (isPassErr(e.message)) return passBox(f, e.message, function () { suLoad(region); });
+        if (!f.querySelector('.sub-msg')) suRegions();
+        fMsg(f, e.message);
+      });
+  }
+  function md(iso) { var p = dateParts(iso); return p ? p.md : ''; }
+  function mdw(iso) { var p = dateParts(iso); return p ? p.md + '（' + p.wd.slice(1) + '）' : ''; }
+  function qkStr(q, k) { return '乾 ' + q + '・坤 ' + k; }
+  /* ---- 填報名單：勾選本區名冊（可新增、改名、刪除名冊人員） ---- */
+  function suEditList(d) {
+    var f = document.getElementById('suForm');
+    var ex = d.existing, dates = d.dates || [], multi = dates.length > 1;
+    var NUM = '一二三四五六七';
+    var R = (d.roster || []).map(function (p) { return { n: p.n, g: p.g }; });
+    var sel = {};                     // 名字 → 參加的日期陣列（一天的班會 = [當天]）
+    function inR(n) { return R.some(function (p) { return p.n === n; }); }
+    // 已填報過：把原本的名單勾回來；名冊沒有的人先放進來（送出後會自動加進名冊）
+    if (ex) {
+      var exP = [];
+      if (multi) (ex.groups || []).forEach(function (g) { g.people.forEach(function (p) { exP.push({ n: p.n, g: p.g, dates: g.dates.slice() }); }); });
+      else (ex.people || []).forEach(function (p) { exP.push({ n: p.n, g: p.g, dates: dates.slice() }); });
+      exP.forEach(function (p) {
+        if (!inR(p.n)) R.push({ n: p.n, g: p.g || '', extra: true });
+        sel[p.n] = p.dates.filter(function (x) { return dates.indexOf(x) >= 0; });
+      });
+    }
+    var manage = false, filter = '';
+    var reporter = (ex && ex.reporter) || sget('su_rep_' + d.region);
+    var oneDay = dates.length === 1 ? '<div class="f-day">班會日期：<b>' + esc(mdw(dates[0])) + '</b></div>' : '';
+    f.innerHTML = closeX('suOv') + '<h3>📝 ' + esc(d.region) + '報名</h3>' + suHead() +
+      (ex ? '<p class="sp-lead">這一區已在 ' + esc(ex.time) + ' 由 ' + esc(ex.reporter) + ' 填報過，修改後送出會更新。</p>' : '') +
+      '<label for="suRep">填報人（秘書姓名）</label><input type="text" id="suRep" maxlength="20" list="dlRep" value="' + esc(reporter) + '">' + dl('dlRep', d.picks['填報人']) +
+      oneDay +
+      '<label>勾選參加的人 <span class="opt">（' + (multi ? '每人勾選參加哪幾天，點名字可勾選全程' : '點名字就能勾選') + '）</span></label>' +
+      '<div class="rs-tools"><input type="search" id="rsFind" placeholder="🔍 找名字">' +
+        '<button type="button" class="btn" id="rsAll">全部勾選</button><button type="button" class="btn" id="rsNone">全部取消</button></div>' +
+      (d.lastPeople && d.lastPeople.length ? '<button type="button" class="btn rs-last" id="rsLast">勾選本區上次參加的人（' + d.lastPeople.length + ' 人）</button>' : '') +
+      '<div id="rsList"></div>' +
+      '<div class="rs-add"><label for="rsNew">名冊沒有的人 <span class="opt">（新增後會存進本區名冊，下次直接勾選）</span></label>' +
+        '<input type="text" id="rsNew" maxlength="60" placeholder="輸入名字，可一次輸入多位">' +
+        '<div class="qk-add"><button type="button" class="btn q" data-addg="乾">＋ 新增乾道</button><button type="button" class="btn k" data-addg="坤">＋ 新增坤道</button></div></div>' +
+      '<button type="button" class="btn rs-manage" id="rsManage">✎ 修改本區名冊（改名、改乾坤、刪除）</button>' +
+      '<div class="total-line" id="suTotal"></div>' +
+      '<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="sub-msg" hidden></div><div class="acts"><button type="button" class="btn" data-back>‹ 換一區</button>' +
+      '<button type="submit" class="btn primary">' + (ex ? '更新報名' : '送出報名') + '</button></div>';
+    bindClose(f);
+    f.querySelector('[data-back]').onclick = suRegions;
+
+    function on(n) { return (sel[n] || []).length > 0; }
+    function setAll(n, v) { sel[n] = v ? dates.slice() : []; }
+    function visible(p) { return !filter || p.n.indexOf(filter) >= 0; }
+    function rosterCall(args, done) {
+      fMsg(f, '儲存中…', true);
+      args.pass = FORM.pass; args.region = d.region;
+      gsr('formRosterEdit', [args]).then(function (r) {
+        var extras = R.filter(function (p) { return p.extra && !r.roster.some(function (q) { return q.n === p.n; }); });
+        R = r.roster.map(function (p) { return { n: p.n, g: p.g }; }).concat(extras);
+        fMsg(f, ''); if (done) done(); draw();
+      }).catch(function (e) {
+        if (isPassErr(e.message)) return passBox(f, e.message, function () { suLoad(d.region); });
+        fMsg(f, e.message);
+      });
+    }
+    function draw() {
+      var groups = [['乾', '乾道'], ['坤', '坤道'], ['', '未標乾坤（請按「修改本區名冊」設定）']];
+      var html = '';
+      groups.forEach(function (gg) {
+        var all = R.filter(function (p) { return (p.g || '') === gg[0]; });
+        if (!all.length) return;
+        var rows = all.filter(visible);
+        var cnt = all.filter(function (p) { return on(p.n); }).length;
+        html += '<div class="rs-gh ' + (gg[0] === '坤' ? 'k' : gg[0] === '乾' ? 'q' : 'u') + '">' + gg[1] + '<small>已勾 ' + cnt + ' / ' + all.length + ' 人</small></div>';
+        if (!rows.length) { html += '<div class="chip-note">沒有符合「' + esc(filter) + '」的名字</div>'; return; }
+        if (manage) {
+          html += '<div class="rs-man">' + rows.map(function (p) {
+            return '<div class="rs-mrow"><b>' + esc(p.n) + '</b>' + (p.extra ? '<i class="rs-x">名冊外</i>' : '') +
+              '<span class="rs-mb">' + (p.extra ? '' :
+              '<button type="button" class="btn small" data-mg="' + esc(p.n) + '">改為' + (p.g === '乾' ? '坤道' : '乾道') + '</button>' +
+              '<button type="button" class="btn small" data-mn="' + esc(p.n) + '">改名</button>' +
+              '<button type="button" class="btn small danger" data-md="' + esc(p.n) + '">刪除</button>') + '</span></div>';
+          }).join('') + '</div>';
+        } else if (multi) {
+          html += '<div class="rs-wrap"><table class="rs-t"><thead><tr><th>姓名</th>' + dates.map(function (x, i) {
+            return '<th>第' + NUM[i] + '天<small>' + esc(md(x)) + '</small></th>';
+          }).join('') + '</tr></thead><tbody>' + rows.map(function (p) {
+            var ds = sel[p.n] || [];
+            return '<tr class="' + (ds.length ? 'on' : '') + '"><td><button type="button" class="rs-n" data-tn="' + esc(p.n) + '">' +
+              (ds.length === dates.length ? '☑ ' : ds.length ? '◩ ' : '☐ ') + esc(p.n) + (p.extra ? '<i class="rs-x">名冊外</i>' : '') + '</button></td>' +
+              dates.map(function (x) {
+                return '<td><input type="checkbox" data-cn="' + esc(p.n) + '" data-cd="' + x + '"' + (ds.indexOf(x) >= 0 ? ' checked' : '') + ' aria-label="' + esc(p.n + ' ' + md(x)) + '"></td>';
+              }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+        } else {
+          html += '<div class="rs-grid">' + rows.map(function (p) {
+            return '<label class="rs-ck' + (on(p.n) ? ' on' : '') + '"><input type="checkbox" data-sn="' + esc(p.n) + '"' + (on(p.n) ? ' checked' : '') + '>' +
+              '<span>' + esc(p.n) + (p.extra ? '<i class="rs-x">名冊外</i>' : '') + '</span></label>';
+          }).join('') + '</div>';
+        }
+      });
+      if (!R.length) html = '<div class="chip-note" style="margin:8px 0">本區名冊還沒有人，請在下面「名冊沒有的人」新增。</div>';
+      document.getElementById('rsList').innerHTML = html;
+      document.getElementById('rsManage').textContent = manage ? '✔ 完成修改，回到勾選' : '✎ 修改本區名冊（改名、改乾坤、刪除）';
+      ['rsAll', 'rsNone'].forEach(function (id) { document.getElementById(id).disabled = manage; });
+      // 合計、每日人數、住宿（自動計算：參加某一天、隔天也參加 → 當晚住宿）
+      var t = { q: 0, k: 0, u: 0 }, days = {};
+      dates.forEach(function (x) { days[x] = { q: 0, k: 0 }; });
+      var people = R.filter(function (p) { return on(p.n); });
+      people.forEach(function (p) {
+        var key = p.g === '坤' ? 'k' : p.g === '乾' ? 'q' : 'u'; t[key]++;
+        if (key !== 'u') sel[p.n].forEach(function (x) { if (days[x]) days[x][key]++; });
+      });
+      var perDay = multi ? '<div class="per-day">' + dates.map(function (x) { return '<span>' + md(x) + '　' + qkStr(days[x].q, days[x].k) + '</span>'; }).join('') + '</div>' : '';
+      var stay = multi ? '<div class="per-day">🛏 住宿（自動計算）' + dates.slice(0, -1).map(function (x, i) {
+        var nx = dates[i + 1], q = 0, k = 0;
+        people.forEach(function (p) { if (sel[p.n].indexOf(x) >= 0 && sel[p.n].indexOf(nx) >= 0) { if (p.g === '坤') k++; else q++; } });
+        return '<span>' + md(x) + ' 晚　' + qkStr(q, k) + '</span>';
+      }).join('') + '</div>' : '';
+      document.getElementById('suTotal').innerHTML = '已勾選 ' + people.length + ' 人（' + qkStr(t.q, t.k) + (t.u ? '・未標乾坤 ' + t.u : '') + '）' + perDay + stay;
+      bindRows();
+    }
+    function bindRows() {
+      Array.prototype.forEach.call(f.querySelectorAll('[data-sn]'), function (c) { c.onchange = function () { setAll(c.dataset.sn, c.checked); draw(); }; });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-tn]'), function (b) {
+        b.onclick = function () { var n = b.dataset.tn; setAll(n, (sel[n] || []).length !== dates.length); draw(); };
+      });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-cn]'), function (c) {
+        c.onchange = function () {
+          var n = c.dataset.cn, x = c.dataset.cd, ds = (sel[n] || []).filter(function (y) { return y !== x; });
+          if (c.checked) ds.push(x);
+          sel[n] = dates.filter(function (y) { return ds.indexOf(y) >= 0; });
+          draw();
+        };
+      });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-mg]'), function (b) {
+        b.onclick = function () {
+          var n = b.dataset.mg, p = R.filter(function (q) { return q.n === n; })[0];
+          var ng = p && p.g === '乾' ? '坤' : '乾';
+          if (!confirm('確定要把「' + n + '」改為' + ng + '道嗎？')) return;
+          rosterCall({ action: 'edit', name: n, newG: ng });
+        };
+      });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-mn]'), function (b) {
+        b.onclick = function () {
+          var n = b.dataset.mn, nn = prompt('把「' + n + '」改成：', n);
+          if (nn === null) return;
+          nn = nn.trim();
+          if (!nn || nn === n) return;
+          if (!confirm('確定要把「' + n + '」改名為「' + nn + '」嗎？')) return;
+          rosterCall({ action: 'edit', name: n, newName: nn }, function () { if (sel[n]) { sel[nn] = sel[n]; delete sel[n]; } });
+        };
+      });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-md]'), function (b) {
+        b.onclick = function () {
+          var n = b.dataset.md;
+          if (!confirm('確定要從' + d.region + '名冊刪除「' + n + '」嗎？')) return;
+          rosterCall({ action: 'delete', name: n }, function () { delete sel[n]; });
+        };
+      });
+    }
+    document.getElementById('rsFind').oninput = function () { filter = this.value.trim(); draw(); };
+    document.getElementById('rsAll').onclick = function () { R.filter(visible).forEach(function (p) { setAll(p.n, true); }); draw(); };
+    document.getElementById('rsNone').onclick = function () { R.filter(visible).forEach(function (p) { setAll(p.n, false); }); draw(); };
+    document.getElementById('rsManage').onclick = function () {
+      if (!manage && !confirm('要修改' + d.region + '的名冊嗎？\n\n修改後會直接存進名冊，以後每次填報都會用新的名冊。')) return;
+      manage = !manage; fMsg(f, ''); draw();
+      this.textContent = manage ? '✓ 修改完成，回到勾選名單' : '✎ 修改本區名冊（改名、改乾坤、刪除）';
+    };
+    var lastBtn = document.getElementById('rsLast');
+    if (lastBtn) lastBtn.onclick = function () {
+      var miss = [];
+      d.lastPeople.forEach(function (p) { if (inR(p.n)) setAll(p.n, true); else miss.push(p.n); });
+      fMsg(f, miss.length ? '名冊上沒有：' + miss.join('、') + '，需要的話請在下面新增' : '', !miss.length);
+      draw();
+    };
+    // 新增名冊人員：存進名冊後自動勾選（多天的班會預設全程）
+    Array.prototype.forEach.call(f.querySelectorAll('[data-addg]'), function (b) {
+      b.onclick = function () {
+        var inp = document.getElementById('rsNew'), arr = splitIn(inp.value), g = b.dataset.addg;
+        if (!arr.length) { fMsg(f, '請先輸入名字'); inp.focus(); return; }
+        var i = 0;
+        (function next() {
+          if (i >= arr.length) { inp.value = ''; return; }
+          var n = arr[i++];
+          rosterCall({ action: 'add', name: n, g: g }, function () { setAll(n.slice(0, 20), true); next(); });
+        })();
+      };
+    });
+    document.getElementById('rsNew').onkeydown = function (e) { if (e.key === 'Enter') e.preventDefault(); };
+    draw();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('button[type=submit]');
+      if (document.getElementById('rsNew').value.trim()) return fMsg(f, '輸入框還有名字，請按「新增乾道」或「新增坤道」');
+      var data = { key: SU.key, region: d.region, reporter: document.getElementById('suRep').value.trim(), pass: FORM.pass, website: f.website.value };
+      if (!data.reporter) return fMsg(f, '請填寫填報人姓名');
+      var people = R.filter(function (p) { return on(p.n); });
+      var noG = people.filter(function (p) { return p.g !== '乾' && p.g !== '坤'; });
+      if (noG.length) return fMsg(f, '「' + noG.map(function (p) { return p.n; }).join('、') + '」沒有標乾坤，請按「修改本區名冊」設定');
+      data.people = people.map(function (p) { return { n: p.n, g: p.g, dates: multi ? sel[p.n] : [] }; });
+      if (!people.length && !confirm('沒有勾選任何人，確定要填報 0 人嗎？')) return;
+      btn.disabled = true; fMsg(f, '送出中…', true);
+      gsr('formSignupSubmit', [data]).then(function (r) {
+        sset('su_rep_' + d.region, data.reporter);
+        var s = SU.m._signup;
+        if (s.filled.indexOf(d.region) < 0) s.filled.push(d.region);
+        closeForm('suOv');
+        toast('✅ ' + d.region + (r.updated ? '報名已更新' : '報名完成') + '：' + qkStr(r.total.q, r.total.k) + '，共 ' + r.count + ' 人');
+        refresh();
+      }).catch(function (e2) {
+        btn.disabled = false;
+        if (isPassErr(e2.message)) return passBox(f, e2.message, function () { suLoad(d.region); });
+        fMsg(f, e2.message);
+      });
+    };
+  }
+
+  function suEdit(d) {
+    if (d.mode === '填報名單') return suEditList(d);
+    var f = document.getElementById('suForm'), list = d.mode === '填報名單';
+    var ex = d.existing, dates = d.dates || [], multi = dates.length > 1, allKey = dates.join('+');
+    var G = (d.picks && d.picks._g) || {};
+    // 名單：P = [{ n, g:'乾'/'坤', dates:[…] }]；人數：C[日期或 'one'] = { q, k }
+    var P = [], C = {};
+    if (ex) {
+      if (list && multi) (ex.groups || []).forEach(function (g) { g.people.forEach(function (p) { P.push({ n: p.n, g: p.g, dates: g.dates.slice() }); }); });
+      else if (list) (ex.people || []).forEach(function (p) { P.push({ n: p.n, g: p.g, dates: [] }); });
+      else if (multi) Object.keys(ex.days || {}).forEach(function (x) { C[x] = { q: ex.days[x].q + ex.days[x].u, k: ex.days[x].k }; });
+      else C.one = { q: ex.total.q + ex.total.u, k: ex.total.k };
+    }
+    var pick = dates.slice();   // 目前勾選的參加日期（新加入的人會參加這幾天）
+    var reporter = (ex && ex.reporter) || sget('su_rep_' + d.region);
+    var NUM = '一二三四五六七';
+    function dayName(x) { return '第' + NUM[dates.indexOf(x)] + '天'; }
+    function dlab(ds) { return ds.join('+') === allKey ? '全程參與' : ds.map(dayName).join('、') + '（' + ds.map(md).join('、') + '）'; }
+    var oneDay = dates.length === 1 ? '<div class="f-day">班會日期：<b>' + esc(mdw(dates[0])) + '</b></div>' : '';
+    function qkInputs(id, v) {
+      v = v || {};
+      return '<div class="qk-in"><label>乾道<input type="number" min="0" max="9999" inputmode="numeric" data-qk="' + id + '" data-g="q" value="' + esc(v.q || '') + '"></label>' +
+        '<label>坤道<input type="number" min="0" max="9999" inputmode="numeric" data-qk="' + id + '" data-g="k" value="' + esc(v.k || '') + '"></label></div>';
+    }
+
+    var body;
+    if (list) {
+      body = oneDay + (multi ? '<label>參加日期 <span class="opt">（先勾選，再加入名字）</span></label>' +
+          '<div class="day-cks">' +
+          '<label class="day-ck all"><input type="checkbox" data-all="1"><span>全程參與<small>' + esc(md(dates[0])) + ' ～ ' + esc(md(dates[dates.length - 1])) + '，共 ' + dates.length + ' 天</small></span></label>' +
+          dates.map(function (x) {
+            return '<label class="day-ck"><input type="checkbox" data-date="' + x + '"><span>參加' + dayName(x) + '<small>' + esc(mdw(x)) + '</small></span></label>';
+          }).join('') +
+          '</div>' +
+          '<div class="chip-note" id="suPickNote"></div>' : '') +
+        '<label style="margin-top:14px">新增名字 <span class="opt">（可一次輸入多位，用空白或頓號分開）</span></label>' +
+        '<input type="text" id="suNew" placeholder="輸入名字">' +
+        '<div class="qk-add"><button type="button" class="btn q" data-addg="乾">＋ 加入乾道</button><button type="button" class="btn k" data-addg="坤">＋ 加入坤道</button></div>' +
+        '<div id="suPick"></div>' +
+        (d.lastPeople && d.lastPeople.length ? '<button type="button" class="btn" id="suLast" style="width:100%;margin-top:10px">帶入本區上次的名單（' + d.lastPeople.length + ' 人）</button>' : '') +
+        '<label style="margin-top:16px">參加名單 <span class="opt">（點 ✕ 可移除' + (multi ? '；要改日期，移除後重新加入' : '') + '）</span></label>' +
+        '<div id="suSel"></div><div class="total-line" id="suTotal"></div>';
+    } else if (multi) {
+      body = '<label>每天參加人數</label>' + dates.map(function (x) {
+        return '<div class="qk-row"><div class="qk-lab">' + dayName(x) + '<small>' + esc(mdw(x)) + '</small></div>' + qkInputs(x, C[x]) + '</div>';
+      }).join('') + '<div class="total-line" id="suTotal"></div>';
+    } else {
+      body = oneDay + '<label>參加人數</label><div class="qk-row single">' + qkInputs('one', C.one) + '</div><div class="total-line" id="suTotal"></div>';
+    }
+    f.innerHTML = closeX('suOv') + '<h3>📝 ' + esc(d.region) + '報名</h3>' + suHead() +
+      (ex ? '<p class="sp-lead">這一區已在 ' + esc(ex.time) + ' 由 ' + esc(ex.reporter) + ' 填報過，修改後送出會更新。</p>' : '') +
+      '<label for="suRep">填報人（秘書姓名）</label><input type="text" id="suRep" maxlength="20" list="dlRep" value="' + esc(reporter) + '">' + dl('dlRep', d.picks['填報人']) +
+      body +
+      '<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="sub-msg" hidden></div><div class="acts"><button type="button" class="btn" data-back>‹ 換一區</button>' +
+      '<button type="submit" class="btn primary">' + (ex ? '更新報名' : '送出報名') + '</button></div>';
+    bindClose(f);
+    f.querySelector('[data-back]').onclick = suRegions;
+
+    function names() { return P.map(function (x) { return x.n; }); }
+    function addPerson(n, g) {
+      n = String(n).trim().slice(0, 20);
+      if (!n) return false;
+      if (multi && !pick.length) { fMsg(f, '請先勾選參加日期'); return false; }
+      fMsg(f, '');
+      P = P.filter(function (x) { return x.n !== n; });
+      P.push({ n: n, g: g, dates: multi ? pick.slice() : [] });
+      G[n] = g;
+      return true;
+    }
+    function tallies() {
+      var t = { q: 0, k: 0 }, days = {};
+      dates.forEach(function (x) { days[x] = { q: 0, k: 0 }; });
+      if (list) P.forEach(function (p) {
+        var key = p.g === '坤' ? 'k' : 'q'; t[key]++;
+        p.dates.forEach(function (x) { if (days[x]) days[x][key]++; });
+      });
+      else Array.prototype.forEach.call(f.querySelectorAll('[data-qk]'), function (inp) {
+        var v = parseInt(inp.value, 10) || 0;
+        t[inp.dataset.g] += v;
+        if (days[inp.dataset.qk]) days[inp.dataset.qk][inp.dataset.g] += v;
+      });
+      return { t: t, days: days };
+    }
+    function draw() {
+      var tl = tallies();
+      var perDay = multi ? '<div class="per-day">' + dates.map(function (x) {
+        return '<span>' + md(x) + '　' + qkStr(tl.days[x].q, tl.days[x].k) + '</span>';
+      }).join('') + '</div>' : '';
+      if (!list) {
+        document.getElementById('suTotal').innerHTML = '合計 ' + qkStr(tl.t.q, tl.t.k) + '，共 ' + (tl.t.q + tl.t.k) + (multi ? ' 人次' : ' 人') + perDay;
+        return;
+      }
+      Array.prototype.forEach.call(f.querySelectorAll('[data-date]'), function (b) { b.checked = pick.indexOf(b.dataset.date) >= 0; });
+      var all = f.querySelector('[data-all]');
+      if (all) all.checked = pick.length === dates.length;
+      var note = document.getElementById('suPickNote');
+      if (note) note.textContent = pick.length ? '接下來加入的人：' + dlab(pick.slice().sort()) : '請至少勾選一天';
+      // 已加入的名單：依參加日期分組，名字旁標示乾坤
+      var groups = [], byKey = {};
+      P.forEach(function (p, i) {
+        var k = p.dates.slice().sort().join('+');
+        if (!byKey[k]) { byKey[k] = { dates: p.dates.slice().sort(), items: [] }; groups.push(byKey[k]); }
+        byKey[k].items.push({ p: p, i: i });
+      });
+      groups.sort(function (a, b) { return b.dates.length - a.dates.length || (a.dates.join() < b.dates.join() ? -1 : 1); });
+      document.getElementById('suSel').innerHTML = P.length ? groups.map(function (g) {
+        var q = 0, k = 0; g.items.forEach(function (x) { if (x.p.g === '坤') k++; else q++; });
+        return (multi ? '<div class="grp-h">' + esc(dlab(g.dates)) + '・' + g.items.length + ' 人（' + qkStr(q, k) + '）</div>' : '') +
+          '<div class="chips">' + g.items.map(function (x) {
+            return '<span class="nchip on pchip ' + (x.p.g === '坤' ? 'k' : 'q') + '">' + esc(x.p.n) + '<i>' + esc(x.p.g) + '</i>' +
+              '<button type="button" class="pc-rm" data-rm="' + x.i + '" aria-label="移除">✕</button></span>';
+          }).join('') + '</div>';
+      }).join('') : '<div class="chips"><span class="chip-note">還沒有加入任何人</span></div>';
+      // 常用名單：依乾坤分開，點一下加入
+      var chosen = names();
+      var rest = d.picks['名單'].filter(function (n) { return chosen.indexOf(n) < 0; });
+      var bq = rest.filter(function (n) { return G[n] === '乾'; }), bk = rest.filter(function (n) { return G[n] === '坤'; }),
+          bu = rest.filter(function (n) { return G[n] !== '乾' && G[n] !== '坤'; });
+      function chipRow(title, arr, cls) {
+        return arr.length ? '<div class="pick-h">' + title + '</div><div class="chips">' + arr.map(function (n) {
+          return '<button type="button" class="nchip add ' + cls + '" data-pk="' + esc(n) + '">' + esc(n) + '</button>';
+        }).join('') + '</div>' : '';
+      }
+      document.getElementById('suPick').innerHTML = rest.length
+        ? '<label style="margin-top:14px">本區常用名單 <span class="opt">（點一下加入）</span></label>' +
+          chipRow('乾道', bq, 'q') + chipRow('坤道', bk, 'k') + chipRow('未標乾坤（點了會放到輸入框，再按加入乾道或坤道）', bu, 'u')
+        : (d.picks['名單'].length ? '' : '<div class="chip-note" style="margin-top:8px">填過的名字會記住，下次點一下就能加入</div>');
+      // 住宿自動計算：參加某一天、隔天也參加 → 當晚住宿
+      var stayHtml = '';
+      if (multi) {
+        stayHtml = '<div class="per-day">🛏 住宿（自動計算）' + dates.slice(0, -1).map(function (x, i) {
+          var nx = dates[i + 1], q = 0, k = 0;
+          P.forEach(function (p) { if (p.dates.indexOf(x) >= 0 && p.dates.indexOf(nx) >= 0) { if (p.g === '坤') k++; else q++; } });
+          return '<span>' + md(x) + ' 晚　' + qkStr(q, k) + '</span>';
+        }).join('') + '</div>';
+      }
+      document.getElementById('suTotal').innerHTML = '共 ' + P.length + ' 人（' + qkStr(tl.t.q, tl.t.k) + '）' + perDay + stayHtml;
+      Array.prototype.forEach.call(f.querySelectorAll('[data-rm]'), function (b) { b.onclick = function () { P.splice(+b.dataset.rm, 1); draw(); }; });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-pk]'), function (b) {
+        b.onclick = function () {
+          var n = b.dataset.pk;
+          if (G[n] === '乾' || G[n] === '坤') { addPerson(n, G[n]); draw(); }
+          else { var inp = document.getElementById('suNew'); inp.value = (inp.value ? inp.value + ' ' : '') + n; inp.focus(); }
+        };
+      });
+    }
+    function addNew(g) {
+      var inp = document.getElementById('suNew');
+      var arr = splitIn(inp.value);
+      if (!arr.length) { fMsg(f, '請先輸入名字'); inp.focus(); return; }
+      if (multi && !pick.length) return fMsg(f, '請先勾選參加日期');
+      arr.forEach(function (n) { addPerson(n, g); });
+      inp.value = ''; draw(); inp.focus();
+    }
+    if (list) {
+      Array.prototype.forEach.call(f.querySelectorAll('[data-date]'), function (b) {
+        b.onchange = function () {
+          var x = b.dataset.date, k = pick.indexOf(x);
+          if (b.checked && k < 0) pick.push(x);
+          if (!b.checked && k >= 0) pick.splice(k, 1);
+          draw();
+        };
+      });
+      var allCk = f.querySelector('[data-all]');
+      if (allCk) allCk.onchange = function () { pick = allCk.checked ? dates.slice() : []; draw(); };
+      Array.prototype.forEach.call(f.querySelectorAll('[data-addg]'), function (b) { b.onclick = function () { addNew(b.dataset.addg); }; });
+      document.getElementById('suNew').onkeydown = function (e) { if (e.key === 'Enter') e.preventDefault(); };
+      var lb = document.getElementById('suLast');
+      if (lb) lb.onclick = function () {
+        var c = names(), noG = [];
+        d.lastPeople.forEach(function (p) {
+          if (c.indexOf(p.n) >= 0) return;
+          var g = p.g || G[p.n];
+          if (g === '乾' || g === '坤') addPerson(p.n, g); else noG.push(p.n);
+        });
+        if (noG.length) { document.getElementById('suNew').value = noG.join(' '); fMsg(f, '有 ' + noG.length + ' 位沒有標乾坤，已放到輸入框，請按「加入乾道」或「加入坤道」'); }
+        draw();
+      };
+    } else {
+      Array.prototype.forEach.call(f.querySelectorAll('[data-qk]'), function (inp) { inp.oninput = draw; });
+    }
+    draw();
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('button[type=submit]');
+      if (list && document.getElementById('suNew').value.trim()) return fMsg(f, '輸入框還有名字，請按「加入乾道」或「加入坤道」');
+      var data = { key: SU.key, region: d.region, reporter: document.getElementById('suRep').value.trim(),
+                   pass: FORM.pass, website: f.website.value }, tot = 0, bad = false;
+      if (!data.reporter) return fMsg(f, '請填寫填報人姓名');
+      if (list) { data.people = P.map(function (p) { return { n: p.n, g: p.g, dates: p.dates }; }); tot = P.length; }
+      else {
+        var vals = {};
+        Array.prototype.forEach.call(f.querySelectorAll('[data-qk]'), function (inp) {
+          var v = inp.value.trim();
+          if (v !== '' && !(+v >= 0)) bad = true;
+          (vals[inp.dataset.qk] = vals[inp.dataset.qk] || { q: 0, k: 0 })[inp.dataset.g] = +v || 0;
+          tot += +v || 0;
+        });
+        if (bad) return fMsg(f, '人數請填 0 以上的數字');
+        if (multi) data.days = vals; else { data.q = vals.one.q; data.k = vals.one.k; }
+      }
+      if (!tot && !confirm((list ? '名單是空的' : '人數是 0') + '，確定要填報 0 人嗎？')) return;
+      btn.disabled = true; fMsg(f, '送出中…', true);
+      gsr('formSignupSubmit', [data]).then(function (r) {
+        sset('su_rep_' + d.region, data.reporter);
+        var s = SU.m._signup;
+        if (s.filled.indexOf(d.region) < 0) s.filled.push(d.region);
+        closeForm('suOv');
+        toast('✅ ' + d.region + (r.updated ? '報名已更新' : '報名完成') + '：' + qkStr(r.total.q, r.total.k) +
+          '，共 ' + r.count + (r.multi && !r.list ? ' 人次' : ' 人'));
+        refresh();
+      }).catch(function (e2) {
+        btn.disabled = false;
+        if (isPassErr(e2.message)) return passBox(f, e2.message, function () { suLoad(d.region); });
+        fMsg(f, e2.message);
+      });
+    };
+  }
+
+  /* ---- 講師填報 ---- */
+  function todayISO() { return DATA.today || new Date().toISOString().slice(0, 10); }
+  function openLecturer() {
+    var f = document.getElementById('ltForm');
+    openForm('ltOv');
+    f.innerHTML = closeX('ltOv') + '<h3>🎤 講師填報</h3><div class="sub-msg ok">讀取中…</div>';
+    bindClose(f);
+    gsr('formLecturerOpen', [FORM.pass]).then(function (d) { ltDraw(d.picks); }).catch(function (e) {
+      if (isPassErr(e.message)) return passBox(f, e.message, openLecturer);
+      f.innerHTML = closeX('ltOv') + '<h3>🎤 講師填報</h3><div class="sub-msg err"></div>';
+      f.querySelector('.sub-msg').textContent = e.message;
+      bindClose(f);
+    });
+  }
+  function ltDraw(picks) {
+    var f = document.getElementById('ltForm');
+    var type = sget('lt_type') || '受聘';
+    var me = sget('lt_name');
+    function field(id, label, opt, attrs) {
+      return '<label for="' + id + '">' + label + (opt ? ' <span class="opt">（' + opt + '）</span>' : '') + '</label><input ' + (attrs || 'type="text"') + ' id="' + id + '">';
+    }
+    f.innerHTML = closeX('ltOv') + '<h3>🎤 講師填報</h3><p class="lead">講師受聘或出國幫辦，請在這裡填寫。填過的名字、單位、國家會記住，下次可直接從選單選。</p>' +
+      '<div class="seg2"><button type="button" data-t="受聘">🏛️ 受聘</button><button type="button" data-t="出國幫辦">✈️ 出國幫辦</button></div>' +
+      field('ltName', '講師姓名', '', 'type="text" maxlength="20" list="dlLec"') + dl('dlLec', picks['講師']) +
+      '<div data-for="受聘">' +
+        field('ltFill', '填寫日期', '', 'type="date"') +
+        field('ltUnit', '受聘單位', '', 'type="text" maxlength="40" list="dlUnit"') + dl('dlUnit', picks['受聘單位']) +
+        field('ltMeet1', '受聘班會名稱', '可不填', 'type="text" maxlength="60"') +
+        field('ltTopic', '講題', '可不填', 'type="text" maxlength="80"') +
+        field('ltDate1', '班會日期', '可不填，填了會依日期排序', 'type="date"') +
+      '</div><div data-for="出國幫辦">' +
+        '<div class="two-col"><div>' + field('ltGo', '出國日期', '', 'type="date"') + '</div><div>' + field('ltBack', '回國日期', '', 'type="date"') + '</div></div>' +
+        field('ltComp', '預計陪同前賢', '多位請用頓號「、」分開，沒有可留空', 'type="text" maxlength="200" list="dlComp"') + dl('dlComp', picks['陪同前賢']) +
+        '<label>班會行程 <span class="opt">（每一場填班會日期與國家；有多場請按「＋ 再加一場」）</span></label>' +
+        dl('dlCountry', picks['國家']) + '<div id="ltTrip"></div>' +
+        '<button type="button" class="btn trip-add" id="ltTripAdd">＋ 再加一場班會</button>' +
+      '</div>' +
+      '<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="sub-msg" hidden></div><div class="acts">' +
+      '<button type="submit" class="btn primary">送出填報</button></div>';
+    var $f = function (id) { return document.getElementById(id); };
+    $f('ltName').value = me; $f('ltFill').value = todayISO();
+    // 出國幫辦：班會行程可增加多場（日期＋國家＋班會名稱）
+    var tripBox = $f('ltTrip');
+    function tripRow() {
+      var n = tripBox.children.length + 1;
+      var row = document.createElement('div');
+      row.className = 'trip-row';
+      row.innerHTML = '<div class="trip-head"><b class="trip-no"></b><button type="button" class="trip-del" aria-label="刪除這一場">✕ 刪除</button></div>' +
+        '<div class="two-col"><div><label>班會日期</label><input type="date" class="tp-date"></div>' +
+        '<div><label>國家</label><input type="text" class="tp-country" maxlength="20" list="dlCountry"></div></div>' +
+        '<label>班會名稱 <span class="opt">（可不填）</span></label><input type="text" class="tp-name" maxlength="60">';
+      row.querySelector('.trip-del').onclick = function () { row.remove(); tripNo(); };
+      tripBox.appendChild(row);
+      // 新的一場：國家預設沿用上一場
+      var prev = row.previousElementSibling;
+      if (prev) row.querySelector('.tp-country').value = prev.querySelector('.tp-country').value;
+      tripNo();
+      return row;
+    }
+    function tripNo() {
+      var rows = tripBox.children;
+      Array.prototype.forEach.call(rows, function (r, i) {
+        r.querySelector('.trip-no').textContent = '第 ' + (i + 1) + ' 場';
+        r.querySelector('.trip-del').hidden = rows.length < 2;
+      });
+    }
+    tripRow();
+    $f('ltTripAdd').onclick = function () { var r = tripRow(); r.querySelector('.tp-date').focus(); };
+    function setType(t) {
+      type = t;
+      Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (b) { b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'); });
+      Array.prototype.forEach.call(f.querySelectorAll('[data-for]'), function (d) { d.hidden = d.dataset.for !== t; });
+    }
+    Array.prototype.forEach.call(f.querySelectorAll('[data-t]'), function (b) { b.onclick = function () { setType(b.dataset.t); fMsg(f, ''); }; });
+    setType(type);
+    // 陪同前賢：從選單選了一位後，可以接著再選下一位
+    $f('ltComp').addEventListener('change', function () {
+      var v = this.value.replace(/[,，]/g, '、');
+      this.value = v;
+    });
+    bindClose(f);
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var btn = f.querySelector('button[type=submit]');
+      var d = { type: type, lecturer: $f('ltName').value.trim(), website: f.website.value, pass: FORM.pass };
+      if (type === '受聘') {
+        d.fillDate = $f('ltFill').value; d.unit = $f('ltUnit').value.trim(); d.meeting = $f('ltMeet1').value.trim();
+        d.topic = $f('ltTopic').value.trim(); d.meetDate = $f('ltDate1').value;
+      } else {
+        d.fillDate = todayISO(); d.goDate = $f('ltGo').value; d.backDate = $f('ltBack').value;
+        d.companions = $f('ltComp').value.trim();
+        d.trip = Array.prototype.map.call(tripBox.children, function (r) {
+          return { date: r.querySelector('.tp-date').value, country: r.querySelector('.tp-country').value.trim(), name: r.querySelector('.tp-name').value.trim() };
+        }).filter(function (t) { return t.date || t.country || t.name; });
+      }
+      var miss = !d.lecturer ? '講師姓名' : type === '受聘'
+        ? (!d.fillDate ? '填寫日期' : !d.unit ? '受聘單位' : '')
+        : (!d.goDate ? '出國日期' : !d.backDate ? '回國日期' : '');
+      if (miss) return fMsg(f, '請填寫「' + miss + '」');
+      if (type === '出國幫辦') {
+        if (d.backDate < d.goDate) return fMsg(f, '回國日期不能早於出國日期');
+        if (!d.trip.length) return fMsg(f, '請填寫班會日期與國家');
+        for (var ti = 0; ti < d.trip.length; ti++) {
+          var t = d.trip[ti], no = d.trip.length > 1 ? '第 ' + (ti + 1) + ' 場' : '';
+          if (!t.date) return fMsg(f, '請填寫' + no + '「班會日期」');
+          if (!t.country) return fMsg(f, '請填寫' + no + '「國家」');
+          if (t.date < d.goDate || t.date > d.backDate) return fMsg(f, (no || '班會') + '日期要在出國期間內（' + d.goDate.slice(5).replace('-', '/') + '～' + d.backDate.slice(5).replace('-', '/') + '）');
+        }
+      }
+      btn.disabled = true; fMsg(f, '送出中…', true);
+      gsr('formLecturerSubmit', [d]).then(function (r) {
+        sset('lt_name', d.lecturer); sset('lt_type', type);
+        closeForm('ltOv');
+        toast('✅ ' + d.lecturer + ' 的' + type + '資料已送出' + (r && r.mailed ? '，並已通知管理者' : '') + '，謝謝！');
+        refresh();
+      }).catch(function (e2) {
+        btn.disabled = false;
+        if (isPassErr(e2.message)) return passBox(f, e2.message, openLecturer);
+        fMsg(f, e2.message);
+      });
+    };
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    ['suOv', 'ltOv'].forEach(function (id) { if (!document.getElementById(id).hidden) closeForm(id); });
+  });
+
+  /* ---- 手機用 Google 網址直接開啟時，提醒改用固定網址安裝（才有專屬圖示與關閉按鈕） ---- */
+  function showPwaTip() {
+    try {
+      if (!DATA.installUrl || DATA.openForm) return;
+      if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) return;
+      var ao = location.ancestorOrigins;
+      if (!ao || !ao.length) return;
+      for (var i = 0; i < ao.length; i++) if (/github\.io$/i.test(ao[i])) return;   // 已經是從固定網址開的
+      try { if (sessionStorage.getItem('pwaTipX')) return; } catch (e) {}
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var box = document.createElement('div');
+      box.className = 'pwa-tip';
+      box.innerHTML = '<button class="x" type="button" aria-label="關閉">✕</button>' +
+        '<b>想放到手機桌面？</b>請先點下方按鈕開啟固定網址，再用' +
+        (ios ? '「分享」→「加入主畫面」' : '瀏覽器選單 →「加到主畫面」') +
+        '，就會有專屬圖示和關閉按鈕。<br><a class="go" target="_top" rel="noopener">開啟可安裝的網址</a>';
+      box.querySelector('a.go').href = DATA.installUrl;
+      box.querySelector('.x').onclick = function () {
+        box.remove();
+        try { sessionStorage.setItem('pwaTipX', '1'); } catch (e) {}
+      };
+      document.body.appendChild(box);
+    } catch (e) {}
+  }
+
+  /* ---- 初始化 ---- */
+  /* ---- 從手機通知點進來：打開那個分頁，捲到那一筆並標示 ---- */
+  function focusItem(o, silent) {
+    showTab(o.go);
+    try { history.replaceState({ tab: o.go }, ''); } catch (e) {}
+    var cards = [].slice.call(document.querySelectorAll('#' + o.go + ' [data-k]'));
+    var t = String(o.t || '').trim(), want = (o.d || '') + '|' + t;
+    var el = cards.filter(function (c) { return c.getAttribute('data-k') === want; })[0] ||
+             cards.filter(function (c) { return t && c.getAttribute('data-k').split('|').slice(1).join('|') === t; })[0];
+    if (!el) { if (t && !silent) toast('這則資料已經更新或下架了'); return false; }
+    if (el.classList.contains('collapsed')) {
+      el.classList.remove('collapsed');
+      var b = el.querySelector('button.btn'); if (b && /閱讀全文/.test(b.textContent)) b.textContent = '收起';
+    }
+    setTimeout(function () {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('flash');
+      setTimeout(function () { el.classList.remove('flash'); }, 3200);
+    }, 150);
+    return true;
+  }
+
+  (function init() {
+    if (DATA.site === 'info') document.body.classList.add('site-info');
+    // 道務平台：連到班會資訊網站（班會資訊網站不會連回道務平台）
+    document.querySelectorAll('.info-link').forEach(function (a) { if (DATA.infoUrl) a.href = DATA.infoUrl; else a.style.display = 'none'; });
+    layoutMenu();
+    // 「班會人數統計」改連到本平台內建的人數統計頁（需登入才能輸入）
+    if (DATA.countUrl) {
+      document.querySelectorAll('.count-link').forEach(function (a) { a.href = DATA.countUrl; });
+    }
+    if (DATA.adminUrl) {
+      var al = document.getElementById('adminLink');
+      al.href = DATA.adminUrl;
+      al.hidden = false;
+    }
+    renderAll(DATA);
+    if (DATA.openForm) showTab(DATA.openForm === 'lecturer' ? 'events' : 'meetings');
+    else if (DATA.openItem) window.__fcFocused = focusItem(DATA.openItem, DATA._cached);
+    else goHome(true);
+    // 從固定填報網址進來：直接打開填報視窗
+    if (DATA.openForm === 'signup') openSignupPicker(DATA.openRegion || '');
+    if (DATA.openForm === 'lecturer') openLecturer();
+  })();
+</script>
+
+<div class="home-hint" id="homeHint" hidden>由底下往上滑，回手機主畫面</div>
+<button type="button" class="bell-app" id="bellApp" aria-label="手機通知" hidden>🔕</button>
+<div class="bell-panel" id="bellPanel" hidden></div>
+<script>
+/* ---------- 第一次打開：先顯示手機裡的上次資料，再讀最新資料 ---------- */
+var fcPending = DATA.openItem || null;
+function fcLoad(cb) {
+  var btn = document.getElementById('refreshBtn'), ov = document.getElementById('fcLoading');
+  if (btn) btn.classList.add('spin');
+  google.script.run.withSuccessHandler(function (d) {
+    if (btn) btn.classList.remove('spin');
+    renderAll(d);
+    ov.hidden = true;
+    if (cb) cb();
+  }).withFailureHandler(function () {
+    if (btn) btn.classList.remove('spin');
+    if (!ov.hidden) {
+      ov.innerHTML = '<p>連線較慢或沒有網路</p><button type="button" id="fcRetry">重新載入</button>';
+      document.getElementById('fcRetry').onclick = function () { location.reload(); };
+    }
+  }).getInfoData();
+}
+fcLoad(function () {
+  if (fcPending && !window.__fcFocused) focusItem(fcPending);
+  fcPending = null;
+});
+
 /* ---------- 手機底部提示（電腦不顯示） ---------- */
 (function () {
   var ua = navigator.userAgent;
@@ -68,10 +1879,19 @@
   document.getElementById('homeHint').hidden = false;
   document.body.classList.add('has-hint');
 })();
-</script>
-<button type="button" class="bell-app" id="bellApp" aria-label="手機通知" hidden>🔕</button>
-<div class="bell-panel" id="bellPanel" hidden></div>
-<script>
+
+/* ---------- 已經開著時點通知：背景程式送來要打開的那一筆 ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type !== 'fc-open' || !d.url) return;
+  try {
+    var q = new URL(d.url, location.href).searchParams, go = q.get('go');
+    if (['meetings', 'articles', 'gallery'].indexOf(go) < 0) { fcLoad(); return; }
+    var o = { go: go, d: (q.get('d') || '').slice(0, 10), t: (q.get('t') || '').slice(0, 80) };
+    if (focusItem(o, true)) fcLoad(); else fcLoad(function () { focusItem(o); });
+  } catch (err) {}
+});
+
 /* ---------- 手機通知（🔔 開啟後，有新的班會、文章、成果就會通知） ---------- */
 (function () {
   var btn = document.getElementById('bellApp'), panel = document.getElementById('bellPanel'), hideT = null;
@@ -133,7 +1953,6 @@
       return post('push_sub', sub).then(function () { try { localStorage.setItem(k, day); } catch (e) {} }).catch(function () {});
     });
   }
-
   function turnOn() {
     // 必須在按下按鈕的當下詢問權限（iPhone 的規定）
     var ask = Notification.requestPermission();
@@ -164,14 +1983,12 @@
       say('開啟通知失敗，請稍後再試一次' + (err && err.message ? '<br><small>' + String(err.message).replace(/</g, '&lt;') + '</small>' : ''));
     });
   }
-
   function turnOff() {
     getSub().then(function (sub) {
       if (!sub) return;
       return post('push_unsub', sub).catch(function () {}).then(function () { return sub.unsubscribe(); });
     }).then(function () { setOn(false); say('已關閉通知'); });
   }
-
   btn.onclick = function () {
     if (!canPush) {
       say(ios && !standalone
@@ -188,18 +2005,6 @@
     }
   };
 })();
-</script>
-<script>
-/* 已經開著班會資訊時點通知：背景程式送來要打開的那一筆，重新載入到那一筆 */
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
-  var d = e.data || {};
-  if (d.type !== 'fc-open' || !d.url) return;
-  try {
-    var q = new URL(d.url, location.href).searchParams, src = APP_URL + '?page=info';
-    ['go', 'd', 't'].forEach(function (k) { var v = q.get(k); if (v) src += '&' + k + '=' + encodeURIComponent(v.slice(0, 100)); });
-    document.getElementById('app').src = src;
-  } catch (err) {}
-});
 </script>
 </body>
 </html>
