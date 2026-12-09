@@ -2309,7 +2309,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   var later = Number(store(KEY) || 0);
   if (Date.now() - later < 7 * 86400000) return;                                 // 按過「以後再說」，一週內不再出現
   if (/[?&]go=/.test(location.search)) return;                                   // 從通知點進來的，不打擾
-  if (isAndroid && store('fciInstalled_' + (C.key || 'app'))) return;           // Android 已經安裝過
+  var wasInstalled = isAndroid && !!store('fciInstalled_' + (C.key || 'app'));   // Android 曾經安裝過：等瀏覽器確認「目前沒安裝」才顯示
 
   var dim = document.getElementById('fciDim'), card = document.getElementById('fciCard'),
       arrow = document.getElementById('fciArrow'), toast = document.getElementById('fciToast');
@@ -2392,12 +2392,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferred = e;
+    try { localStorage.removeItem('fciInstalled_' + (C.key || 'app')); } catch (x) {}   // 瀏覽器說可以安裝＝已經刪除了
     if (!shown) later2(oneTap, 800);
   });
   window.addEventListener('appinstalled', function () { store('fciInstalled_' + (C.key || 'app'), '1'); close(); });
   // 不支援一鍵安裝的瀏覽器：改用選單
   setTimeout(function () {
-    if (deferred || shown) return;
+    if (deferred || shown || wasInstalled) return;
     shown = true;
     open(head('把「' + NAME + '」<br>放到手機桌面') +
       step(1, '按<b>右上角</b>的 <span class="fci-k">⋮</span>', true) +
