@@ -29,13 +29,17 @@ self.addEventListener('push', function (e) {
   }));
 });
 
-// 點通知：打開（或切換到）府城班會資訊
+// 點通知：打開府城班會資訊，直接跳到這則通知的那一筆
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) {
-      if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) return list[i].focus();
+      var c = list[i];
+      if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) {
+        // 已經開著：切換過去，並叫網頁直接打開這則通知的那一筆
+        return c.focus().then(function (w) { (w || c).postMessage({ type: 'fc-open', url: url }); });
+      }
     }
     return self.clients.openWindow(url);
   }));
