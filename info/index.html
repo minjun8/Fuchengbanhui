@@ -44,7 +44,12 @@
 <script>
   // 府城班會資訊：與府城道務整合平台共用同一個 Apps Script 部署網址（重新建立部署時才需要修改）
   var APP_URL = 'https://script.google.com/macros/s/AKfycbxYrFijAN5d8CWq788TIpud7MAJ6gXRJZkalpwMWcfZpZzNd4f5zL4n7aAPCn4YoZgX/exec';
-  var url = APP_URL + '?page=info';   // 班會資訊網站（給一般道親）
+  var url = APP_URL + '?page=info';
+  // 從手機通知點進來（?go=分頁&d=日期&t=標題）：帶給網站，直接打開那一筆
+  (function () {
+    var q = new URLSearchParams(location.search);
+    ['go', 'd', 't'].forEach(function (k) { var v = q.get(k); if (v) url += '&' + k + '=' + encodeURIComponent(v.slice(0, 100)); });
+  })();   // 班會資訊網站（給一般道親）
   var f = document.getElementById('app');
   f.onload = function () { document.getElementById('loading').hidden = true; };
   f.src = url;
@@ -183,6 +188,18 @@
     }
   };
 })();
+</script>
+<script>
+/* 已經開著班會資訊時點通知：背景程式送來要打開的那一筆，重新載入到那一筆 */
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+  var d = e.data || {};
+  if (d.type !== 'fc-open' || !d.url) return;
+  try {
+    var q = new URL(d.url, location.href).searchParams, src = APP_URL + '?page=info';
+    ['go', 'd', 't'].forEach(function (k) { var v = q.get(k); if (v) src += '&' + k + '=' + encodeURIComponent(v.slice(0, 100)); });
+    document.getElementById('app').src = src;
+  } catch (err) {}
+});
 </script>
 </body>
 </html>
