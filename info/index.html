@@ -2245,5 +2245,90 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
   };
 })();
 </script>
+<!-- ===== 安裝提示（只在手機瀏覽器中打開、尚未安裝時出現） ===== -->
+<style>
+  .ib { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40; max-width: 520px; margin: 0 auto;
+    background: #fff; color: #1d2433; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 16px 16px 14px; display: none; }
+  body.has-hint .ib { bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .ib.show { display: block; }
+  .ib .top { display: flex; gap: 12px; align-items: center; }
+  .ib img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+  .ib .top b { font-size: 18px; display: block; line-height: 1.4; }
+  .ib .sub { color: #667085; font-size: 15px; }
+  .ib .how { margin: 12px 0 0; font-size: 16px; line-height: 1.8; }
+  .ib .how .k { display: inline-block; padding: 0 8px; border-radius: 6px; background: #e2edf8; color: #2563a8; font-weight: 700; }
+  .ib .how small { font-size: 14px; color: #667085; }
+  .ib .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .ib .acts button { font: inherit; font-size: 16px; font-weight: 700; padding: 10px 18px; border-radius: 12px; cursor: pointer; }
+  .ib .acts .later { background: transparent; color: #2563a8; border: 1px solid #2563a8; }
+  .ib .acts .go { background: #2563a8; color: #fff; border: 0; }
+  .ib .acts [hidden] { display: none; }
+</style>
+<div class="ib" id="ibBox">
+  <div class="top">
+    <img src="icon-192.png" alt="">
+    <div><b>把「府城班會資訊」加到手機桌面</b><span class="sub">之後像 App 一樣，點圖示就能打開，也能收到通知</span></div>
+  </div>
+  <div class="how" id="ibHow"></div>
+  <div class="acts">
+    <button type="button" class="later" id="ibLater">以後再說</button>
+    <button type="button" class="go" id="ibGo" hidden>安裝</button>
+  </div>
+</div>
+<script>
+(function () {
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (standalone || (!isIOS && !isAndroid)) return;          // 已安裝的 App、電腦都不顯示
+  if (/[?&]go=/.test(location.search)) return;               // 從通知點進來的不打擾
+  var later = 0;
+  try { later = Number(localStorage.getItem('installLater_info') || 0); } catch (e) {}
+  if (Date.now() - later < 7 * 86400000) return;              // 按過「以後再說」，一週內不再出現
+
+  var box = document.getElementById('ibBox'), how = document.getElementById('ibHow'), btn = document.getElementById('ibGo');
+  var inLine = /\bLine\//i.test(ua), inFB = /FBAN|FBAV|Instagram/i.test(ua), deferred = null;
+  function k(t) { return '<span class="k">' + t + '</span>'; }
+  function show() { setTimeout(function () { box.classList.add('show'); }, 2500); }
+
+  if (inLine || inFB) {
+    how.innerHTML = inLine
+      ? '請先按' + (isIOS ? '<b>右下角</b>' : '<b>右上角</b>') + '的 ' + k('⋮') + '，選「<b>在瀏覽器中開啟</b>」，再依照畫面提示加到桌面。'
+      : '請先按右上角 ' + k('⋯') + '，選「<b>用瀏覽器開啟</b>」，再依照畫面提示加到桌面。';
+    show();
+  } else if (isIOS) {
+    var crios = /CriOS/.test(ua), safari = /Safari\//.test(ua) && /Version\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    how.innerHTML = crios
+      ? '① 按<b>上方網址列右邊</b>的分享 ' + k('⬆︎') + '<br>② 點右下角「<b>檢視較多</b>」<br>③ 選「<b>加入主畫面</b>」，再按右上角「<b>加入</b>」'
+      : safari
+      ? '① 按<b>下方網址列左邊</b>的 ' + k('≡') + '，選「<b>分享</b>」<br>② 點右下角「<b>檢視較多</b>」<br>③ 選「<b>加入主畫面</b>」，再按右上角「<b>加入</b>」<br><small>舊版 iPhone：直接按下方的分享 ⬆︎，再選「加入主畫面」→「新增」</small>'
+      : '請改用 <b>Safari</b> 或 <b>Chrome</b> 打開這個網頁，再依照畫面提示加到桌面。';
+    show();
+  } else {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e;
+      how.innerHTML = '按下「安裝」，桌面就會出現「府城班會資訊」的圖示。';
+      btn.hidden = false; box.classList.add('show');
+    });
+    setTimeout(function () {                                   // 不支援一鍵安裝的瀏覽器：改顯示手動步驟
+      if (deferred || box.classList.contains('show')) return;
+      how.innerHTML = '按瀏覽器右上角的 ' + k('⋮') + '，選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。';
+      box.classList.add('show');
+    }, 6000);
+  }
+  btn.onclick = function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; box.classList.remove('show'); }, function () { box.classList.remove('show'); });
+  };
+  document.getElementById('ibLater').onclick = function () {
+    box.classList.remove('show');
+    try { localStorage.setItem('installLater_info', String(Date.now())); } catch (e) {}
+  };
+  window.addEventListener('appinstalled', function () { box.classList.remove('show'); });
+})();
+</script>
+<!-- ===== /安裝提示 ===== -->
 </body>
 </html>
