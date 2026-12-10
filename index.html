@@ -145,10 +145,15 @@ if ('serviceWorker' in navigator) {
   function show() { setTimeout(function () { box.classList.add('show'); }, 2500); }
 
   if (inLine || inFB) {
-    how.innerHTML = '請先按右上角 <span class="k">⋯</span> 或 <span class="k">⋮</span>，選擇「<b>用瀏覽器開啟</b>」，再依照畫面提示加到桌面。';
+    how.innerHTML = inLine ? '請先按' + (isIOS ? '<b>右下角</b>' : '<b>右上角</b>') + '的 <span class="k">⋮</span>，選「<b>在瀏覽器中開啟</b>」，再依照畫面提示加到桌面。' : '請先按右上角 <span class="k">⋯</span>，選「<b>用瀏覽器開啟</b>」，再依照畫面提示加到桌面。';
     show();
   } else if (isIOS) {
-    how.innerHTML = '① 用 <b>Safari</b> 打開這個網頁<br>② 按下方的分享按鈕 <span class="k">⬆︎</span><br>③ 往下滑，選「<b>加入主畫面</b>」，再按「新增」';
+    var crios = /CriOS/.test(ua), safari = /Safari\//.test(ua) && /Version\//.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+    how.innerHTML = crios
+      ? '① 按<b>上方網址列右邊</b>的分享 <span class="k">⬆︎</span><br>② 點右下角「<b>檢視較多</b>」<br>③ 選「<b>加入主畫面</b>」，再按右上角「<b>加入</b>」'
+      : safari
+      ? '① 按<b>下方網址列左邊</b>的 <span class="k">≡</span>，選「<b>分享</b>」<br>② 點右下角「<b>檢視較多</b>」<br>③ 選「<b>加入主畫面</b>」，再按右上角「<b>加入</b>」<br><span style="font-size:14px;color:var(--muted)">舊版 iPhone：直接按下方的分享 ⬆︎，再選「加入主畫面」→「新增」</span>'
+      : '請改用 <b>Safari</b> 或 <b>Chrome</b> 打開這個網頁，再依照畫面提示加到桌面。';
     show();
   } else {
     window.addEventListener('beforeinstallprompt', function (e) {
